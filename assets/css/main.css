@@ -1,0 +1,6118 @@
+/* =========================================================================
+   Storefront storefront
+   One stylesheet, one request. Ordered: fonts, tokens, reset, base,
+   layout, components.
+   ========================================================================= */
+
+/* ------------------------------------------------------------------ fonts */
+
+@font-face {
+	font-family: 'Archivo';
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url('../fonts/archivo-latin.woff2') format('woff2');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+		U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191,
+		U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+	font-family: 'Archivo';
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url('../fonts/archivo-latin-ext.woff2') format('woff2');
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+		U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+		U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ----------------------------------------------------------------- tokens */
+
+:root {
+	/*
+	 * Warm neutrals. The page sits on a soft stone ground (#f6f6f3) so that
+	 * cards, panels and product photography can be genuinely white and read as
+	 * raised against it. Text is never pure black â that would be harsh against
+	 * warm interior shots.
+	 */
+	/* Hex, not OKLCH: this is a specified brand value rather than a derived one,
+	   and the nearest OKLCH rounds to #f5f5f2 â a point off. */
+	--fr-paper: #F4F6F3;                    /* light green page ground */
+	--fr-card: #FFFFFF;                     /* crisp soft mint-white cards */
+	--fr-surface: #EBF0EB;                  /* light green panels & mega menu */
+	--fr-surface-deep: #DCE4DD;             /* deeper light green surfaces */
+	--fr-line: #E1E7E0;
+	--fr-line-strong: #C6D1C6;
+
+	--fr-ink: #1F2D27;                      /* dark green primary ink */
+	--fr-ink-soft: #2E3F37;                 /* dark green secondary ink */
+	--fr-muted: #5A6B62;                    /* medium green muted ink */
+
+	/* Light Whisper Sage, Crisp Porcelain & Botanical Pine Showroom Palette */
+	--fr-accent: #2E5A47;
+	--fr-accent-deep: #1F4032;
+	--fr-accent-tint: #EBF0EB;
+	--fr-mint: #5A8570;
+
+	--fr-sale: #B85D43;
+
+	--fr-whatsapp: #2E6F51;
+	--fr-focus: #2E5A47;
+
+	/* Fluid type. Ratio holds above 1.25 between steps. */
+	--fr-text-2xs: 0.6875rem;
+	--fr-text-xs: 0.78125rem;
+	--fr-text-sm: 0.875rem;
+	--fr-text-base: 1rem;
+	--fr-text-lg: 1.125rem;
+	--fr-text-xl: clamp(1.25rem, 0.6vw + 1.1rem, 1.5rem);
+	--fr-text-2xl: clamp(1.6rem, 1.2vw + 1.3rem, 2.125rem);
+	--fr-text-3xl: clamp(2.1rem, 2.4vw + 1.5rem, 3.25rem);
+	--fr-text-4xl: clamp(2.6rem, 4.4vw + 1.5rem, 4.75rem);
+
+	--fr-tracking-tight: -0.022em;
+	--fr-tracking-snug: -0.012em;
+	--fr-tracking-wide: 0.08em;
+	--fr-tracking-wider: 0.16em;
+
+	/* Spacing. Deliberately uneven at the top end so rhythm varies. */
+	--fr-space-1: 0.25rem;
+	--fr-space-2: 0.5rem;
+	--fr-space-3: 0.75rem;
+	--fr-space-4: 1rem;
+	--fr-space-5: 1.5rem;
+	--fr-space-6: 2rem;
+	--fr-space-7: 3rem;
+	--fr-space-8: 4.5rem;
+	--fr-space-9: 7rem;
+
+	--fr-radius-sm: 4px;
+	--fr-radius: 10px;
+	--fr-radius-lg: 16px;
+	--fr-radius-full: 999px;
+
+	/* Height shared by the quantity stepper, add-to-cart and WhatsApp button,
+	   so the buy area is one consistent control size. */
+	--fr-control-h: 56px;
+
+	/* Gap between the stacked buy controls. One token so the three gaps cannot
+	   drift apart, which is how they ended up at 24px each. */
+	--fr-buy-gap: 0.625rem;
+
+	--fr-shell: 1400px;
+	--fr-mega-width: 1080px;
+	/* Panel ground. Deliberately not white: the header is white, so a white
+	   panel merged into it with only a hairline between the two. */
+	--fr-mega-bg: var(--fr-surface);
+	--fr-gutter: clamp(1rem, 3.5vw, 3rem);
+
+	/* Exponential ease-out. No bounce. */
+	--fr-ease: cubic-bezier(0.22, 1, 0.36, 1);
+	--fr-ease-quart: cubic-bezier(0.165, 0.84, 0.44, 1);
+	--fr-fast: 160ms;
+	--fr-med: 320ms;
+	--fr-slow: 620ms;
+}
+
+/* ------------------------------------------------------------------ reset */
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+	scroll-behavior: smooth;
+}
+
+body,
+h1, h2, h3, h4, h5, h6,
+p, figure, blockquote, dl, dd {
+	margin: 0;
+}
+
+ul[class],
+ol[class] {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+img,
+picture,
+svg,
+video {
+	display: block;
+	max-width: 100%;
+}
+
+input,
+button,
+textarea,
+select {
+	font: inherit;
+	color: inherit;
+}
+
+button {
+	cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+	}
+}
+
+/* ------------------------------------------------------------------- base */
+
+body {
+	background: var(--fr-paper);
+	color: var(--fr-ink);
+	font-family: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	font-size: var(--fr-text-base);
+	font-weight: 400;
+	line-height: 1.6;
+	font-variant-numeric: tabular-nums;
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 {
+	font-weight: 700;
+	line-height: 1.08;
+	letter-spacing: var(--fr-tracking-tight);
+	text-wrap: balance;
+}
+
+h1 { font-size: var(--fr-text-4xl); }
+h2 { font-size: var(--fr-text-3xl); }
+h3 { font-size: var(--fr-text-2xl); }
+h4 { font-size: var(--fr-text-xl); letter-spacing: var(--fr-tracking-snug); }
+
+p {
+	max-width: 68ch;
+}
+
+a {
+	color: inherit;
+	text-decoration-color: color-mix(in oklch, currentColor 35%, transparent);
+	text-underline-offset: 0.18em;
+	transition: color var(--fr-fast) var(--fr-ease);
+}
+
+a:hover {
+	color: var(--fr-accent-deep);
+}
+
+:focus-visible {
+	outline: 2px solid var(--fr-focus);
+	outline-offset: 3px;
+	border-radius: var(--fr-radius-sm);
+}
+
+.fr-visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+.fr-skip-link {
+	position: absolute;
+	top: -100%;
+	left: var(--fr-space-4);
+	z-index: 999;
+	padding: var(--fr-space-3) var(--fr-space-5);
+	background: var(--fr-ink);
+	color: var(--fr-paper);
+	border-radius: 0 0 var(--fr-radius) var(--fr-radius);
+	text-decoration: none;
+}
+
+.fr-skip-link:focus {
+	top: 0;
+}
+
+/* ----------------------------------------------------------------- layout */
+
+.fr-shell {
+	width: min(100% - (var(--fr-gutter) * 2), var(--fr-shell));
+	margin-inline: auto;
+}
+
+.fr-shell--wide {
+	width: min(100% - (var(--fr-gutter) * 2), 1680px);
+	margin-inline: auto;
+}
+
+/* Section headings: a small eyebrow, a large title, an optional link. */
+.fr-section-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	justify-content: space-between;
+	gap: var(--fr-space-4);
+	margin-bottom: var(--fr-space-6);
+}
+
+.fr-eyebrow {
+	font-size: var(--fr-text-2xs);
+	font-weight: 600;
+	letter-spacing: var(--fr-tracking-wider);
+	text-transform: uppercase;
+	color: var(--fr-muted);
+	margin-bottom: var(--fr-space-2);
+}
+
+/*
+ * The section's "see the rest" action, as a filled pill.
+ *
+ * Same shape as .fr-btn, so the one button shape on the site stays one button
+ * shape. Brown rather than black (client request, 2026-09-23): the deep bronze,
+ * not the lighter one â white text on --fr-accent is 3.3:1 and fails AA at this
+ * size; on --fr-accent-deep it is 5.4:1. Hover darkens the same brown (8.8:1).
+ */
+.fr-section-link {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--fr-space-2);
+	padding: 0.8125rem 1.5rem;
+	border: 1px solid transparent;
+	border-radius: var(--fr-radius-full);
+	background: var(--fr-accent-deep);
+	font-size: var(--fr-text-sm);
+	font-weight: 600;
+	letter-spacing: var(--fr-tracking-snug);
+	text-decoration: none;
+	color: var(--fr-paper);
+	white-space: nowrap;
+	transition:
+		background-color var(--fr-fast) var(--fr-ease),
+		border-color var(--fr-fast) var(--fr-ease),
+		color var(--fr-fast) var(--fr-ease);
+}
+
+/* Sized in ems so it tracks the label rather than sitting at a fixed weight. */
+.fr-section-link::after {
+	content: '\2197';
+	font-size: 0.95em;
+	line-height: 1;
+}
+
+.fr-section-link:hover,
+.fr-section-link:focus-visible {
+	background: color-mix(in oklch, var(--fr-accent-deep), black 22%);
+	border-color: color-mix(in oklch, var(--fr-accent-deep), black 22%);
+	color: var(--fr-paper);
+}
+
+/* -------------------------------------------------------------- hero slider */
+
+/*
+ * The frame and the controls. Most artwork carries its own wording; the
+ * optional text overlay lives in hero-overlay.css (shared with the editor's
+ * live preview) and is loaded on the front page only.
+ *
+ * The two ratio tokens are written inline by the template from the first
+ * slide's real dimensions, so the box is the right shape before a single byte
+ * of the banner has arrived and nothing below it jumps on load.
+ */
+.fr-hero {
+	position: relative;
+	/* Edge to edge, and flush to the header â no radius, no gutters. */
+	width: 100%;
+	margin-top: 0;
+	margin-bottom: var(--fr-space-7);
+	overflow: hidden;
+	background: var(--fr-surface);
+}
+
+.fr-hero__viewport {
+	overflow: hidden;
+	aspect-ratio: var(--fr-hero-ratio-desk, 16 / 6);
+	/*
+	 * Horizontal gestures belong to the slider; vertical scroll and pinch-zoom
+	 * stay native. Without this the browser claimed every sideways swipe as a
+	 * pan and cancelled it (pointercancel, never pointerup), so swiping did
+	 * nothing on real touch screens.
+	 */
+	touch-action: pan-y pinch-zoom;
+}
+
+ul.fr-hero__track {
+	display: flex;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	transition: transform 600ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.fr-hero__slide {
+	flex: 0 0 100%;
+	min-width: 0;
+	height: 100%;
+	position: relative;
+}
+
+.fr-hero__link {
+	display: block;
+	height: 100%;
+}
+
+/*
+ * cover, not contain: the viewport is cut to the first slide's proportions, so
+ * matching artwork fills it exactly and nothing is trimmed. Slides uploaded at
+ * a different shape lose their edges â which is why the editor asks for one
+ * size throughout.
+ */
+.fr-hero__slide :is(img, video, .fr-hero__pic) {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: center;
+}
+
+.fr-hero__slot[hidden] { display: none; }
+
+/* Arrows */
+
+.fr-hero__arrow {
+	position: absolute;
+	top: 50%;
+	transform: translateY(-50%);
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--fr-radius-full);
+	background: rgb(255 255 255 / 0.88);
+	color: #1F2D27;
+	box-shadow: 0 2px 8px rgb(0 0 0 / 0.14);
+	cursor: pointer;
+	transition:
+		background-color var(--fr-fast) var(--fr-ease),
+		opacity var(--fr-fast) var(--fr-ease);
+}
+
+.fr-hero__arrow:hover { background: rgb(255 255 255 / 0.98); }
+
+.fr-hero__arrow svg { width: 17px; height: 17px; }
+
+.fr-hero__arrow--prev { left: var(--fr-space-4); }
+.fr-hero__arrow--next { right: var(--fr-space-4); }
+
+/* The shared arrow mark points right; the previous control is its mirror. */
+.fr-hero__arrow--prev svg { transform: scaleX(-1); }
+
+/* Controls */
+
+.fr-hero__controls {
+	position: absolute;
+	left: 50%;
+	bottom: var(--fr-space-4);
+	transform: translateX(-50%);
+	display: flex;
+	align-items: center;
+	gap: var(--fr-space-3);
+	padding: 0.4rem 0.7rem;
+	border-radius: var(--fr-radius-full);
+	background: rgb(255 255 255 / 0.82);
+}
+
+.fr-hero__dots {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+}
+
+.fr-hero__dot {
+	width: 7px;
+	height: 7px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--fr-radius-full);
+	background: var(--fr-line-strong);
+	cursor: pointer;
+	transition:
+		background-color var(--fr-fast) var(--fr-ease),
+		width var(--fr-fast) var(--fr-ease);
+}
+
+/* The current slide's dot stretches rather than just recolouring, so the
+   position is readable without relying on colour alone. */
+.fr-hero__dot[aria-selected='true'] {
+	width: 22px;
+	background: var(--fr-ink);
+}
+
+.fr-hero__playpause {
+	display: grid;
+	place-items: center;
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--fr-ink);
+	cursor: pointer;
+}
+
+.fr-hero__playpause .fr-hero__icon-play { display: none; }
+.fr-hero.is-paused .fr-hero__playpause .fr-hero__icon-play { display: block; }
+.fr-hero.is-paused .fr-hero__playpause .fr-hero__icon-pause { display: none; }
+
+@media (max-width: 767.98px) {
+	.fr-hero__viewport { aspect-ratio: var(--fr-hero-ratio-mob, 4 / 5); }
+
+	/* Arrows would sit over the artwork on a phone; the dots and a swipe are
+	   enough, and both leave the banner unobstructed. */
+	.fr-hero__arrow { display: none; }
+
+	.fr-hero__controls { bottom: var(--fr-space-3); }
+}
+
+/*
+ * Desktop: header + hero fill exactly one screen (client request, 2026-09-24).
+ *
+ * The hero takes the viewport height minus the sticky header and, when logged
+ * in, WordPress's admin bar. --fr-header-h is measured by app.js and kept live
+ * with a ResizeObserver; 73px is the measured value, so the fallback before the
+ * script runs causes no visible jump.
+ *
+ * Landscape screens from 1024px only. On a portrait tablet a full-height frame
+ * would show well under half the width of a wide banner â those keep the
+ * artwork's own ratio. Artwork is cropped with `cover`, so the closer a desktop
+ * banner is to the screen's shape (16:9 suits most laptops), the less is lost.
+ */
+@media (min-width: 1024px) and (orientation: landscape) {
+	.fr-hero__viewport {
+		aspect-ratio: auto;
+		height: calc(100vh - var(--fr-header-h, 73px) - var(--fr-admin-bar-height, 0px));
+		/* A very short window still gets a usable banner. */
+		min-height: 360px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	ul.fr-hero__track { transition: none; }
+}
+
+/* -------------------------------------------------------------- promo breaks */
+
+/*
+ * Promotional bands between the product sections.
+ *
+ * Held inside the page shell like every other section, and given the same
+ * corner radius as the bento tiles and product cards, so they read as part of
+ * the page rather than something pasted across it. The hero is the only band
+ * that runs edge to edge.
+ */
+.fr-break {
+	display: block;
+	border-radius: var(--fr-radius-lg);
+	background: var(--fr-surface);
+	overflow: hidden;
+}
+
+/*
+ * No `width: 100%` above, deliberately. A block-level band already fills its
+ * container, and declaring the width here ties with the shell class the caller
+ * puts on a standalone band â which then loses on source order and the band
+ * spills the full width of the window.
+ *
+ * A band inside a pair is spaced by the wrapper; a standalone one is the one
+ * carrying a shell class, so that is what the spacing hangs off.
+ */
+.fr-break.fr-shell--wide {
+	margin-block: var(--fr-space-8);
+}
+
+.fr-break__media {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: center;
+}
+
+/*
+ * Shown at the artwork's own proportions, not cropped.
+ *
+ * At half the shell a band is around 650px wide and 370px tall, which is a
+ * comfortable size â the crop only became necessary when these ran the full
+ * width of the window and stood over 800px tall.
+ */
+.fr-break--wide { aspect-ratio: 7 / 4; }
+
+/*
+ * The strip is drawn at 5.6:1. On a phone that is barely 60px tall and the
+ * wording set into it falls below reading size, so it is cropped to its middle
+ * â which is where the message and the button sit.
+ */
+.fr-break--ribbon { aspect-ratio: 3 / 1; }
+
+@media (min-width: 700px) {
+	.fr-break--ribbon { aspect-ratio: 2560 / 458; }
+}
+
+/* Side by side above the tablet breakpoint, stacked below it. */
+.fr-breaks {
+	display: grid;
+	gap: clamp(0.75rem, 1.5vw, 1.5rem);
+	grid-template-columns: 1fr;
+	margin-block: var(--fr-space-8);
+}
+
+@media (min-width: 700px) {
+	.fr-breaks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* A link band should say so on hover, without a filter that would tint the
+   artwork the client signed off. */
+a.fr-break .fr-break__media {
+	transform: scale(1);
+	transition: transform var(--fr-slow) var(--fr-ease-quart);
+}
+
+a.fr-break:hover .fr-break__media,
+a.fr-break:focus-visible .fr-break__media {
+	transform: scale(1.04);
+}
+
+/*
+ * Text over a promo banner, written from inc/promo.php. Sizes, weights and
+ * colours arrive as custom properties in the overlay's style attribute.
+ *
+ * Breakpoints are container queries on the banner's own size, so a half-width
+ * banner on a laptop and a banner on a phone both get the rules that fit them.
+ * Below 640px wide a banner uses the phone sizes. Sizes are given for a banner
+ * of --fr-ref px and scale with it, so the text keeps its place on the picture.
+ */
+.fr-break {
+	position: relative;
+}
+
+.fr-break__pic {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.fr-break__overlay {
+	--fr-ref: 680;
+	container: fr-break / size;
+	position: absolute;
+	inset: 0;
+}
+
+.fr-break--ribbon .fr-break__overlay { --fr-ref: 1400; }
+
+.fr-break__shade {
+	--fr-sh-rgb: 18 14 11;
+	--fr-sh-a: 0.5;
+	--fr-sh-dir: 90deg;
+	--fr-sh-mid: calc(var(--fr-sh-a) * 0.55);
+	--fr-sh-end: 0;
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(
+		var(--fr-sh-dir),
+		rgb(var(--fr-sh-rgb) / var(--fr-sh-a)) 0%,
+		rgb(var(--fr-sh-rgb) / var(--fr-sh-mid)) 42%,
+		rgb(var(--fr-sh-rgb) / var(--fr-sh-end)) 82%
+	);
+}
+
+.fr-break__overlay[data-shade-color='light'] .fr-break__shade { --fr-sh-rgb: 246 246 243; --fr-sh-a: 0.68; }
+.fr-break__overlay[data-shade='strong'] .fr-break__shade { --fr-sh-a: 0.74; }
+.fr-break__overlay[data-shade='strong'][data-shade-color='light'] .fr-break__shade { --fr-sh-a: 0.88; }
+.fr-break__overlay[data-shade='none'] .fr-break__shade { display: none; }
+
+.fr-break__overlay[data-side='left'] .fr-break__shade { --fr-sh-dir: 90deg; }
+.fr-break__overlay[data-side='right'] .fr-break__shade { --fr-sh-dir: 270deg; }
+.fr-break__overlay[data-side='top'] .fr-break__shade { --fr-sh-dir: 180deg; }
+.fr-break__overlay[data-side='bottom'] .fr-break__shade { --fr-sh-dir: 0deg; }
+.fr-break__overlay[data-side='all'] .fr-break__shade { --fr-sh-a: 0.42; --fr-sh-mid: var(--fr-sh-a); --fr-sh-end: var(--fr-sh-a); }
+
+.fr-break__frame {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	padding: clamp(0.875rem, 5cqi, 3rem);
+}
+
+.fr-break__overlay[data-h='left'] .fr-break__frame { justify-content: flex-start; }
+.fr-break__overlay[data-h='center'] .fr-break__frame { justify-content: center; }
+.fr-break__overlay[data-h='right'] .fr-break__frame { justify-content: flex-end; }
+.fr-break__overlay[data-v='top'] .fr-break__frame { align-items: flex-start; }
+.fr-break__overlay[data-v='middle'] .fr-break__frame { align-items: center; }
+.fr-break__overlay[data-v='bottom'] .fr-break__frame { align-items: flex-end; }
+
+.fr-break__copy {
+	display: flex;
+	flex-direction: column;
+	gap: clamp(0.25rem, 1.4cqi, 0.75rem);
+	max-width: 84%;
+	font-family: inherit;
+}
+
+.fr-break--ribbon .fr-break__copy { max-width: 70%; }
+
+.fr-break__overlay[data-align='left'] .fr-break__copy { align-items: flex-start; text-align: left; }
+.fr-break__overlay[data-align='center'] .fr-break__copy { align-items: center; text-align: center; }
+.fr-break__overlay[data-align='right'] .fr-break__copy { align-items: flex-end; text-align: right; }
+
+.fr-break .fr-break__label {
+	margin: 0;
+	color: var(--fr-l-c);
+	font-size: clamp(10px, calc(var(--fr-l-d) / var(--fr-ref) * 100cqi), calc(var(--fr-l-d) * 1.3px));
+	font-weight: var(--fr-l-w);
+	letter-spacing: 0.08em;
+	line-height: 1.3;
+	text-transform: var(--fr-l-t);
+}
+
+.fr-break .fr-break__heading {
+	margin: 0;
+	color: var(--fr-h-c);
+	font-family: inherit;
+	font-size: clamp(14px, calc(var(--fr-h-d) / var(--fr-ref) * 100cqi), calc(var(--fr-h-d) * 1.3px));
+	font-weight: var(--fr-h-w);
+	letter-spacing: -0.01em;
+	line-height: 1.08;
+	text-transform: var(--fr-h-t);
+	text-wrap: balance;
+}
+
+.fr-break .fr-break__heading span {
+	color: var(--fr-h-a);
+}
+
+.fr-break .fr-break__line {
+	margin: 0;
+	color: var(--fr-t-c);
+	font-size: clamp(11px, calc(var(--fr-t-d) / var(--fr-ref) * 100cqi), calc(var(--fr-t-d) * 1.3px));
+	font-weight: var(--fr-t-w);
+	line-height: 1.35;
+}
+
+.fr-break .fr-break__button {
+	display: inline-block;
+	margin-top: clamp(0.25rem, 1.2cqi, 0.625rem);
+	padding: 0.65em 1.35em;
+	border-radius: 999px;
+	background: var(--fr-b-bg);
+	color: var(--fr-b-c);
+	font-size: clamp(11px, calc(var(--fr-b-d) / var(--fr-ref) * 100cqi), calc(var(--fr-b-d) * 1.3px));
+	font-weight: var(--fr-b-w);
+	line-height: 1.2;
+	transition: transform var(--fr-slow) var(--fr-ease-quart);
+}
+
+a.fr-break:hover .fr-break__button,
+a.fr-break:focus-visible .fr-break__button {
+	transform: translateY(-2px);
+}
+
+@container fr-break (max-width: 639.98px) {
+	.fr-break__overlay[data-mh='left'] .fr-break__frame { justify-content: flex-start; }
+	.fr-break__overlay[data-mh='center'] .fr-break__frame { justify-content: center; }
+	.fr-break__overlay[data-mh='right'] .fr-break__frame { justify-content: flex-end; }
+	.fr-break__overlay[data-mv='top'] .fr-break__frame { align-items: flex-start; }
+	.fr-break__overlay[data-mv='middle'] .fr-break__frame { align-items: center; }
+	.fr-break__overlay[data-mv='bottom'] .fr-break__frame { align-items: flex-end; }
+
+	.fr-break__overlay[data-malign='left'] .fr-break__copy { align-items: flex-start; text-align: left; }
+	.fr-break__overlay[data-malign='center'] .fr-break__copy { align-items: center; text-align: center; }
+	.fr-break__overlay[data-malign='right'] .fr-break__copy { align-items: flex-end; text-align: right; }
+
+	.fr-break__overlay[data-mside='left'] .fr-break__shade { --fr-sh-dir: 90deg; --fr-sh-mid: calc(var(--fr-sh-a) * 0.55); --fr-sh-end: 0; }
+	.fr-break__overlay[data-mside='right'] .fr-break__shade { --fr-sh-dir: 270deg; --fr-sh-mid: calc(var(--fr-sh-a) * 0.55); --fr-sh-end: 0; }
+	.fr-break__overlay[data-mside='top'] .fr-break__shade { --fr-sh-dir: 180deg; --fr-sh-mid: calc(var(--fr-sh-a) * 0.55); --fr-sh-end: 0; }
+	.fr-break__overlay[data-mside='bottom'] .fr-break__shade { --fr-sh-dir: 0deg; --fr-sh-mid: calc(var(--fr-sh-a) * 0.55); --fr-sh-end: 0; }
+	.fr-break__overlay[data-mside='all'] .fr-break__shade { --fr-sh-a: 0.42; --fr-sh-mid: var(--fr-sh-a); --fr-sh-end: var(--fr-sh-a); }
+
+	.fr-break .fr-break__label { font-size: clamp(10px, calc(var(--fr-l-m) / 358 * 100cqi), calc(var(--fr-l-m) * 1.3px)); }
+	.fr-break .fr-break__heading { font-size: clamp(14px, calc(var(--fr-h-m) / 358 * 100cqi), calc(var(--fr-h-m) * 1.3px)); }
+	.fr-break .fr-break__line { font-size: clamp(11px, calc(var(--fr-t-m) / 358 * 100cqi), calc(var(--fr-t-m) * 1.3px)); }
+	.fr-break .fr-break__button { font-size: clamp(11px, calc(var(--fr-b-m) / 358 * 100cqi), calc(var(--fr-b-m) * 1.3px)); }
+	.fr-break--ribbon .fr-break__copy { max-width: 84%; }
+}
+
+/* A short banner, such as the long one on a phone, cannot hold every line. */
+@container fr-break (max-height: 190px) {
+	.fr-break .fr-break__line { display: none; }
+	.fr-break__frame { padding-block: 0.625rem; }
+}
+
+@container fr-break (max-height: 130px) {
+	.fr-break .fr-break__label { display: none; }
+}
+
+@media (max-width: 699.98px) {
+	.fr-break.fr-break--phone-art { aspect-ratio: var(--fr-break-phone-ratio); }
+}
+
+/* -------------------------------------------------------------- category bento */
+
+/*
+ * Asymmetric grid: the largest category gets a double-height feature tile,
+ * the rest fill around it. Deliberately not an identical card grid â the
+ * tile size signals catalogue depth.
+ */
+.fr-bento {
+	display: grid;
+	gap: clamp(0.5rem, 1vw, 0.875rem);
+	grid-template-columns: repeat(2, 1fr);
+}
+
+/*
+ * Two columns: the feature takes a full-width band of its own, which leaves an
+ * even number of cells for the rest. Left as a single column it pairs off with
+ * a neighbour and strands the last tile beside a hole.
+ */
+.fr-bento__tile--feature,
+.fr-bento__cta {
+	grid-column: 1 / -1;
+}
+
+@media (min-width: 700px) {
+	.fr-bento {
+		grid-template-columns: repeat(4, 1fr);
+		grid-auto-rows: minmax(0, 1fr);
+	}
+
+	.fr-bento__tile--feature {
+		grid-column: span 2;
+		grid-row: span 2;
+	}
+
+	/* Whatever the categories left over â see the template for the sum. */
+	.fr-bento__cta {
+		grid-column: span var(--fr-cta-span, 2);
+	}
+}
+
+.fr-bento__tile {
+	position: relative;
+	display: block;
+	overflow: hidden;
+	border-radius: var(--fr-radius-lg);
+	background: var(--fr-surface-deep);
+	aspect-ratio: 3 / 2;
+	text-decoration: none;
+	isolation: isolate;
+}
+
+.fr-bento__tile--feature {
+	aspect-ratio: 3 / 2;
+}
+
+@media (min-width: 700px) {
+	.fr-bento__tile--feature {
+		aspect-ratio: auto;
+	}
+}
+
+.fr-bento__media {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	/* cover is correct here: these are atmospheric room scenes, not products.
+	   Cropping a room edge costs nothing. Products always use contain. */
+	object-fit: cover;
+	transform: scale(1);
+	transition: transform var(--fr-slow) var(--fr-ease-quart);
+}
+
+.fr-bento__tile:hover .fr-bento__media,
+.fr-bento__tile:focus-visible .fr-bento__media {
+	transform: scale(1.04);
+}
+
+/*
+ * Looping video, sitting over the still.
+ *
+ * Starts transparent and fades in only once it is genuinely playing, so a slow
+ * or refused start never shows a black rectangle where the photograph was. The
+ * still stays underneath the whole time and is what everyone else sees.
+ */
+.fr-bento__video {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: center;
+	opacity: 0;
+	transition: opacity var(--fr-slow) var(--fr-ease);
+	pointer-events: none;
+	z-index: 1;
+}
+
+.fr-bento__video.is-playing {
+	opacity: 1;
+}
+
+/*
+ * Deliberately not scaled on hover, unlike the still tiles.
+ *
+ * The zoom is a slow transform over a decoded video frame, and the two do not
+ * resample in step â the picture is already moving, so scaling it as well reads
+ * as a stutter rather than a lift. The still underneath still zooms; it is
+ * hidden behind the video, so nothing shows through.
+ */
+
+/* Scrim only where the text sits, so the photography stays bright. */
+.fr-bento__tile::after {
+	content: '';
+	position: absolute;
+	inset: 35% 0 0;
+	background: linear-gradient(
+		to bottom,
+		rgb(22 36 30 / 0) 0%,
+		rgb(22 36 30 / 0.42) 55%,
+		rgb(16 28 23 / 0.78) 100%
+	);
+	pointer-events: none;
+	z-index: 2;
+}
+
+.fr-bento__body {
+	position: absolute;
+	inset-inline: 0;
+	bottom: 0;
+	z-index: 3;
+	display: flex;
+	align-items: end;
+	justify-content: space-between;
+	gap: var(--fr-space-4);
+	padding: clamp(0.875rem, 2vw, 1.75rem);
+	color: oklch(0.99 0 0);
+}
+
+.fr-bento__name {
+	font-size: clamp(1.05rem, 1.6vw, 1.75rem);
+	font-weight: 700;
+	line-height: 1.1;
+	letter-spacing: var(--fr-tracking-tight);
+	margin-bottom: var(--fr-space-1);
+}
+
+.fr-bento__tile--feature .fr-bento__name {
+	font-size: clamp(1.4rem, 2.6vw, 2.6rem);
+}
+
+.fr-bento__count {
+	font-size: var(--fr-text-2xs);
+	font-weight: 500;
+	letter-spacing: var(--fr-tracking-wide);
+	text-transform: uppercase;
+	opacity: 0.82;
+}
+
+.fr-bento__go {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: clamp(2rem, 3.2vw, 2.75rem);
+	aspect-ratio: 1;
+	border: 1px solid oklch(0.99 0 0 / 0.5);
+	border-radius: var(--fr-radius-full);
+	transition:
+		background-color var(--fr-med) var(--fr-ease),
+		border-color var(--fr-med) var(--fr-ease),
+		color var(--fr-med) var(--fr-ease);
+}
+
+.fr-bento__go svg {
+	width: 42%;
+	height: auto;
+}
+
+.fr-bento__tile:hover .fr-bento__go,
+.fr-bento__tile:focus-visible .fr-bento__go {
+	background: oklch(0.99 0 0);
+	border-color: oklch(0.99 0 0);
+	color: var(--fr-ink);
+}
+
+/*
+ * Closing tile.
+ *
+ * Now just a tile: same media, same scrim, same body, same arrow as the
+ * categories beside it â only its span and its destination differ. The
+ * hand-built variant it replaces carried its own text sizes and a full-cover
+ * scrim, which drifted out of step the moment the shared stacking order
+ * changed and left its own wording behind the scrim.
+ */
+.fr-bento__cta {
+	background: #23382F;
+
+	/*
+	 * Fills its grid area instead of keeping the tiles' 3:2. Spanning two
+	 * columns, 3:2 would make it twice as tall as the tiles beside it and leave
+	 * the bottom row hanging 223px below its neighbours.
+	 */
+	aspect-ratio: auto;
+	min-height: 8.5rem;
+}
+
+/* Without an image there is no photograph to fade the text off, so the flat
+   ink needs no scrim at all. */
+.fr-bento__cta:not(.fr-bento__cta--image)::after {
+	content: none;
+}
+
+.fr-bento__cta .fr-bento__go {
+	border-color: oklch(0.99 0 0 / 0.45);
+}
+
+.fr-bento__cta:hover .fr-bento__go,
+.fr-bento__cta:focus-visible .fr-bento__go {
+	background: var(--fr-mint);
+	border-color: var(--fr-mint);
+	color: var(--fr-ink);
+}
+
+/* ------------------------------------------------------- product image frame */
+
+/*
+ * The square rule. `contain` never crops â a wide sofa gets white bands above
+ * and below, a tall wardrobe gets them left and right. The imported files are
+ * already padded to square; this guarantees it for anything uploaded later or
+ * served at a different aspect.
+ */
+.fr-frame {
+	position: relative;
+	aspect-ratio: 1;
+	overflow: hidden;
+	border-radius: var(--fr-radius);
+	background: var(--fr-card);
+}
+
+.fr-frame img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: center;
+	transition: transform var(--fr-slow) var(--fr-ease-quart);
+}
+
+.fr-frame--hoverable:hover img {
+	transform: none;
+}
+
+/* Secondary image revealed on hover, matching the old site's behaviour. */
+.fr-frame__alt {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	transition: opacity var(--fr-med) var(--fr-ease);
+}
+
+.fr-frame--hoverable:hover .fr-frame__alt {
+	opacity: 1;
+	z-index: 1;
+}
+
+/* ---------------------------------------------------------- product grid */
+
+.fr-products {
+	display: grid;
+	gap: clamp(1rem, 2vw, 2rem) clamp(0.75rem, 1.5vw, 1.5rem);
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 640px) {
+	.fr-products { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1100px) {
+	.fr-products { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/*
+ * A band meant to be exactly one row.
+ *
+ * Four products is a row at four columns and two clean pairs at two, but at the
+ * three-column width it becomes a row of three with a single card stranded
+ * beneath it. Dropping the fourth there keeps the band one row wherever it is
+ * one row, rather than sometimes being a row and a remainder.
+ *
+ * The card is hidden rather than not queried: the breakpoint is a rendering
+ * concern, and asking the server for a different number of products per screen
+ * width is not something a cached page can answer.
+ */
+@media (min-width: 640px) and (max-width: 1099.98px) {
+	/*
+	 * Qualified with .fr-card on purpose. `.fr-products--row > :nth-child(4)`
+	 * carries the same weight as the `.fr-products > .fr-card` display rule
+	 * further down the file, which then wins on order and the card stays
+	 * visible â a media query adds no specificity to break the tie.
+	 */
+	.fr-products--row > .fr-card:nth-child(4) { display: none; }
+}
+
+/*
+ * Product card.
+ *
+ * White on the stone ground, with a hairline border rather than a drop shadow â
+ * shadows on a warm background go muddy, and 24 of them on a page reads as
+ * noise. The border does the separating; the hover state does the rest.
+ */
+.fr-card {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	background: var(--fr-card);
+	border: 1px solid var(--fr-line);
+	border-radius: var(--fr-radius-lg);
+	overflow: hidden;
+	transition:
+		border-color var(--fr-med) var(--fr-ease),
+		box-shadow var(--fr-med) var(--fr-ease),
+		transform var(--fr-med) var(--fr-ease);
+}
+
+.fr-card:hover {
+	border-color: var(--fr-line);
+	box-shadow: 0 14px 32px -18px rgb(31 45 39 / 0.16);
+	transform: translateY(-2px);
+}
+
+.fr-card__link {
+	text-decoration: none;
+	color: inherit;
+	display: contents;
+}
+
+/* The frame is clipped by the card, so it drops its own rounding. */
+.fr-card .fr-frame {
+	border-radius: 0;
+	background: var(--fr-card);
+}
+
+.fr-card__meta {
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	gap: var(--fr-space-2);
+	padding: var(--fr-space-4) var(--fr-space-4) var(--fr-space-5);
+	border-top: 1px solid var(--fr-line);
+	margin-top: 0;
+}
+
+.fr-card__name {
+	font-size: var(--fr-text-sm);
+	font-weight: 500;
+	line-height: 1.35;
+	letter-spacing: var(--fr-tracking-snug);
+	color: var(--fr-ink-soft);
+	/* Two lines, then ellipsis, so the grid stays even. */
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+/*
+ * Storefront pads loop titles 0.5em top and bottom, with a heavier selector.
+ * Clipping stops at the padding edge, so the top of a third line showed in the
+ * bottom padding on phones (2026-09-25). Same selector shape, one class more.
+ */
+.fr-store ul.fr-products-grid li.fr-product-item .fr-card__name,
+.fr-card__name {
+	padding: 0;
+}
+
+.fr-card__price {
+	font-size: var(--fr-text-base);
+	font-weight: 600;
+	letter-spacing: var(--fr-tracking-snug);
+}
+
+.fr-card__price del {
+	color: var(--fr-muted);
+	font-weight: 400;
+	text-decoration-thickness: 1px;
+	margin-right: var(--fr-space-2);
+}
+
+.fr-card__price ins {
+	text-decoration: none;
+	color: var(--fr-sale);
+}
+
+.fr-badge {
+	position: absolute;
+	top: var(--fr-space-3);
+	left: var(--fr-space-3);
+	z-index: 2;
+	padding: 0.25rem 0.5rem;
+	font-size: var(--fr-text-2xs);
+	font-weight: 600;
+	letter-spacing: var(--fr-tracking-wide);
+	text-transform: uppercase;
+	border-radius: var(--fr-radius-sm);
+	background: var(--fr-ink);
+	color: var(--fr-paper);
+}
+
+.fr-badge--sale { background: var(--fr-sale); }
+.fr-badge--out  { background: var(--fr-surface-deep); color: var(--fr-ink-soft); }
+
+/* -------------------------------------------------------------- buttons */
+
+.fr-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--fr-space-2);
+	padding: 0.8125rem 1.5rem;
+	border: 1px solid transparent;
+	border-radius: var(--fr-radius-full);
+	font-size: var(--fr-text-sm);
+	font-weight: 600;
+	letter-spacing: var(--fr-tracking-snug);
+	text-decoration: none;
+	background: var(--fr-ink);
+	color: var(--fr-paper);
+	transition:
+		background-color var(--fr-fast) var(--fr-ease),
+		color var(--fr-fast) var(--fr-ease),
+		border-color var(--fr-fast) var(--fr-ease);
+}
+
+.fr-btn:hover {
+	background: var(--fr-accent-deep);
+	color: var(--fr-paper);
+}
+
+.fr-btn--accent { background: var(--fr-accent); }
+.fr-btn--accent:hover { background: var(--fr-accent-deep); }
+
+.fr-btn--quiet {
+	background: transparent;
+	border-color: var(--fr-line-strong);
+	color: var(--fr-ink);
+}
+
+.fr-btn--quiet:hover {
+	background: var(--fr-ink);
+	color: var(--fr-paper);
+	border-color: var(--fr-ink);
+}
+
+.fr-btn--block {
+	display: flex;
+	width: 100%;
+}
+
+.fr-btn svg { width: 18px; height: 18px; flex: none; }
+
+/* ------------------------------------------------------------------ header */
+
+.fr-header {
+	position: sticky;
+	top: 0;
+	z-index: 50;
+	/* Solid white against the stone ground, so the bar reads as its own surface.
+	   No backdrop-filter: an opaque background makes the blur invisible while
+	   still costing a compositing layer on every scroll. */
+	background: var(--fr-card);
+	border-bottom: 1px solid var(--fr-line);
+}
+
+.fr-header__inner {
+	display: flex;
+	align-items: center;
+	gap: var(--fr-space-5);
+	min-height: 72px;
+	padding-block: var(--fr-space-3);
+}
+
+.fr-header__brand img {
+	/* Desktop: one size â the two-row header gives the logo its own row, so it
+	   no longer shrinks with the window. 38px now that it has the room (user,
+	   2026-09-25). Phones set their own below. */
+	height: 38px;
+	width: auto;
+}
+
+/*
+ * Bigger on a phone. The desktop size is set against a nine-item nav sharing
+ * the row; on mobile the logo has the whole left side to itself and was sitting
+ * smaller than the icons opposite it.
+ */
+@media (max-width: 1200px) {
+	.fr-header__brand img { height: 34px; }
+}
+
+@media (max-width: 480px) {
+	.fr-header__brand img { height: 30px; }
+}
+
+/* Below the widest breakpoints the labels step down a size so nine items still
+   fit between the logo and the actions. */
+@media (max-width: 1400px) {
+	.fr-nav__list a {
+		font-size: var(--fr-text-xs);
+	}
+
+	.fr-nav__icon {
+		width: 14px;
+		height: 14px;
+	}
+
+}
+
+/*
+ * The nav takes the space between the logo and the actions and centres itself
+ * within it, rather than sitting flush against the logo.
+ */
+.fr-nav {
+	flex: 1;
+	display: flex;
+	justify-content: center;
+	min-width: 0;
+}
+
+.fr-header__actions {
+	display: flex;
+	align-items: center;
+	gap: var(--fr-space-2);
+}
+
+/* The desktop search box exists only in the two-row desktop header below. */
+.fr-header__search { display: none; }
+
+/*
+ * Desktop: a two-row header (user, 2026-09-25). Squeezing logo, nine menu items,
+ * three promoted buttons and the icons into one row meant a shrinking logo,
+ * hidden arrows and hidden button icons on laptops. Now:
+ *
+ *   row 1 (64px)  logo Â· search box Â· cart
+ *   row 2         categories â¦â¦â¦â¦â¦â¦â¦ | Sale Items  Wedding Deals  New Arrivals
+ *
+ * Scrolling down slides the header up by row 1's height (`.is-condensed`, set
+ * in app.js), so only the menu row stays on screen; scrolling up brings row 1
+ * back. It's a transform, so the page below never jumps. The hero's 100vh maths
+ * reads the header's real height and needs no change. Mega panels still hang
+ * from the header's bottom edge, i.e. under the menu row.
+ */
+@media (min-width: 1201px) {
+	.fr-header {
+		--fr-row1-h: 76px;
+		--fr-row2-h: 56px;
+		/* Hairline between the rows, drawn across the full window width. */
+		background:
+			linear-gradient(var(--fr-line), var(--fr-line)) 0 var(--fr-row1-h) / 100% 1px no-repeat,
+			var(--fr-card);
+		transition: transform var(--fr-med) var(--fr-ease);
+	}
+
+	.fr-header.is-condensed { transform: translateY(calc(-1 * var(--fr-row1-h))); }
+
+	.fr-header__inner {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		grid-template-rows: var(--fr-row1-h) var(--fr-row2-h);
+		grid-template-areas:
+			'brand search actions'
+			'nav   nav    nav';
+		align-items: center;
+		column-gap: var(--fr-space-6);
+		row-gap: 0;
+		min-height: 0;
+		padding-block: 0;
+	}
+
+	.fr-header__brand { grid-area: brand; }
+
+	/*
+	 * When row 1 slides away, the cart comes down into the end of row 2 (the
+	 * buttons shift left to make room), so it is never out of reach. One motion:
+	 * the header rises by row 1, the actions drop by half of each row.
+	 */
+	.fr-header__actions {
+		grid-area: actions;
+		position: relative;
+		z-index: 1;
+		transition: transform var(--fr-med) var(--fr-ease);
+	}
+
+	.fr-header.is-condensed .fr-header__actions {
+		transform: translateY(calc((var(--fr-row1-h) + var(--fr-row2-h)) / 2));
+	}
+
+	.fr-header .fr-nav__list { transition: padding-right var(--fr-med) var(--fr-ease); }
+	.fr-header.is-condensed .fr-nav__list { padding-right: calc(42px + var(--fr-space-3)); }
+
+	/*
+	 * The panels' hover bridge (see .fr-mega::before) was 2rem, sized for the old
+	 * one-row header. Here the links already reach the panel, and a 2rem strip
+	 * across the full width covered the neighbouring links: with Living Room
+	 * open, pointing at Bedroom still counted as Living Room.
+	 */
+	.fr-header .fr-mega::before { height: 1px; }
+
+	/* The box replaces the search icon on desktop. */
+	.fr-header__actions [data-fr-search-toggle] { display: none; }
+
+	.fr-header__search {
+		grid-area: search;
+		justify-self: center;
+		position: relative;
+		display: block;
+		width: min(100%, 560px);
+	}
+
+	.fr-header .fr-header__search input[type='search'] {
+		width: 100%;
+		height: 44px;
+		padding: 0 3rem 0 1.25rem;
+		border: 1px solid var(--fr-line-strong);
+		border-radius: var(--fr-radius-full);
+		background: var(--fr-paper);
+		font-size: var(--fr-text-sm);
+		color: var(--fr-ink);
+		transition: border-color var(--fr-fast) var(--fr-ease), background-color var(--fr-fast) var(--fr-ease);
+	}
+
+	.fr-header .fr-header__search input[type='search']::placeholder { color: var(--fr-muted); }
+
+	.fr-header .fr-header__search input[type='search']:focus {
+		outline: none;
+		border-color: var(--fr-ink);
+		background: var(--fr-card);
+	}
+
+	.fr-header__search button {
+		position: absolute;
+		top: 50%;
+		right: 5px;
+		display: grid;
+		place-items: center;
+		width: 34px;
+		height: 34px;
+		translate: 0 -50%;
+		border: 0;
+		border-radius: var(--fr-radius-full);
+		background: transparent;
+		color: var(--fr-ink-soft);
+		cursor: pointer;
+	}
+
+	.fr-header__search button:hover { background: var(--fr-surface); color: var(--fr-ink); }
+	.fr-header__search button svg { width: 18px; height: 18px; }
+
+	/* Row 2: categories from the left, the promoted buttons pushed right.
+	   `.fr-header` prefix: the base .fr-nav / .fr-nav__list rules sit later in
+	   the file at the same weight and would otherwise win. */
+	.fr-header .fr-nav {
+		grid-area: nav;
+		justify-content: flex-start;
+	}
+
+	.fr-header .fr-nav__list {
+		width: 100%;
+		gap: clamp(0.75rem, 1.6vw, 2.25rem);
+	}
+
+	/* The buttons are pushed right and read as one group, so the old divider
+	   rule and its padding go. */
+	.fr-nav__list > .fr-nav__item:not(.fr-nav__item--emphasis) + .fr-nav__item--emphasis {
+		margin-left: auto;
+		padding-left: 0;
+		border-left: 0;
+	}
+
+	/* Room to spare now: full-size labels at every desktop width. */
+	.fr-header .fr-nav__list a { font-size: var(--fr-text-sm); }
+
+	/*
+	 * Category links: a bronze bar on the row's bottom edge for hover and the
+	 * current section, like a tab. Drawn as a background so it costs no layout.
+	 */
+	.fr-header .fr-nav__item:not(.fr-nav__item--emphasis) > .fr-nav__link {
+		padding-block: 1rem;
+		background: linear-gradient(var(--fr-accent), var(--fr-accent)) 50% 100% / 0 2px no-repeat;
+		transition: background-size var(--fr-fast) var(--fr-ease), color var(--fr-fast) var(--fr-ease);
+	}
+
+	.fr-header .fr-nav__item:not(.fr-nav__item--emphasis):hover > .fr-nav__link,
+	.fr-header .fr-nav__item:not(.fr-nav__item--emphasis):focus-within > .fr-nav__link,
+	.fr-header .fr-nav__item.is-current:not(.fr-nav__item--emphasis) > .fr-nav__link {
+		background-size: 100% 2px;
+		color: var(--fr-accent-deep);
+	}
+
+	/*
+	 * The three buttons: one tight set rather than three items spaced like the
+	 * categories. Slimmer than before so they sit inside the row with air above
+	 * and below; the weight comes from colour, not size.
+	 */
+	.fr-header .fr-nav__list > .fr-nav__item--emphasis + .fr-nav__item--emphasis {
+		margin-left: calc(var(--fr-space-2) - clamp(0.75rem, 1.6vw, 2.25rem));
+	}
+
+	.fr-header .fr-nav__item--emphasis > .fr-nav__link {
+		height: 38px;
+		padding: 0 1.125rem;
+		font-size: 0.8125rem;
+		letter-spacing: 0.01em;
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+	}
+
+	.fr-header .fr-nav__item--accent > .fr-nav__link { box-shadow: none; }
+
+	.fr-header .fr-nav__item--emphasis > .fr-nav__link:hover { translate: 0 -1px; }
+
+	.fr-header .fr-nav__item--emphasis .fr-nav__icon { width: 15px; height: 15px; }
+}
+
+.fr-iconbtn {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: 42px;
+	aspect-ratio: 1;
+	background: transparent;
+	border: 1px solid transparent;
+	border-radius: var(--fr-radius-full);
+	color: var(--fr-ink);
+	transition: background-color var(--fr-fast) var(--fr-ease);
+}
+
+.fr-iconbtn:hover {
+	background: var(--fr-surface-deep);
+}
+
+.fr-iconbtn svg {
+	width: 20px;
+	height: 20px;
+}
+
+/*
+ * The count is refreshed by Storefront's fragment AJAX, so it arrives wrapped
+ * in a span it owns. That wrapper was an in-flow grid item, which gave the
+ * button a second row and pushed the icon 5px above centre. Taking it out of
+ * flow leaves the icon as the only thing being centred.
+ */
+.fr-cart-fragment {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.fr-cart-count {
+	position: absolute;
+	top: 1px;
+	right: -1px;
+	/* A ring in the header's own white, so the badge stays legible where it
+	   overlaps the bag beneath it. */
+	box-shadow: 0 0 0 2px var(--fr-card);
+	min-width: 18px;
+	height: 18px;
+	padding-inline: 4px;
+	display: grid;
+	place-items: center;
+	font-size: 0.625rem;
+	font-weight: 700;
+	line-height: 1;
+	border-radius: var(--fr-radius-full);
+	background: var(--fr-accent);
+	color: #FFFFFF;
+}
+
+/*
+ * Nudged 3px left, on the glyph rather than the button, so the icon shifts
+ * without moving the hit area or reopening the gap between the three buttons.
+ * It buys a little air between the bag and the badge sitting over its corner.
+ */
+.fr-cart-toggle svg {
+	transform: translateX(-3px);
+}
+
+/* Navigation */
+
+.fr-nav__list {
+	display: flex;
+	align-items: center;
+	/*
+	 * Tight, because a centred nine-item menu between a logo and the action
+	 * icons has very little room to spare. Loosens on wide screens.
+	 */
+	gap: clamp(0.5rem, 1.1vw, 1.5rem);
+}
+
+.fr-nav__list a {
+	font-size: var(--fr-text-sm);
+	font-weight: 500;
+	letter-spacing: var(--fr-tracking-snug);
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+/*
+ * Only plain-dropdown parents get a positioning context. Mega items are left
+ * static on purpose so their panel resolves against the sticky header instead,
+ * which lets it span the full width without spilling past the viewport edge â
+ * positioning it against the item pushed right-hand panels off-screen and
+ * created horizontal overflow, since hidden elements still extend scroll width.
+ */
+.fr-nav__item--parent:not(.fr-nav__item--mega) {
+	position: relative;
+}
+
+.fr-nav__link {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	padding-block: var(--fr-space-3);
+}
+
+/*
+ * Not the emphasised pills: they carry their own text colour on a coloured
+ * fill, and this rule outranks theirs (0,3,0 against 0,2,0). On the New
+ * Arrivals page the phone menu's bronze-deep button got bronze-deep text and
+ * went blank; the filled Sale Items pill did the same on desktop.
+ */
+.fr-nav__item.is-current:not(.fr-nav__item--emphasis) > .fr-nav__link {
+	color: var(--fr-accent-deep);
+}
+
+/* ------------------------------------------------------- emphasised links */
+
+.fr-nav__link--icon {
+	gap: 0.4rem;
+}
+
+.fr-nav__icon {
+	flex: none;
+	width: 16px;
+	height: 16px;
+}
+
+/*
+ * A rule and extra space before the first emphasised item, separating the
+ * browse links from the promotional ones.
+ *
+ * Expressed as "an emphasised item that follows a normal one", so it lands in
+ * the right place even if the menu is reordered, and never draws twice when two
+ * emphasised items sit together.
+ */
+.fr-nav__item:not(.fr-nav__item--emphasis) + .fr-nav__item--emphasis {
+	margin-left: clamp(0.5rem, 1.2vw, 1.25rem);
+	padding-left: clamp(0.75rem, 1.4vw, 1.5rem);
+	border-left: 1px solid var(--fr-line);
+}
+
+/* Both promotional links are pills. Filled reads as primary, outlined as
+   secondary, so they share a shape without competing. */
+.fr-nav__item--emphasis > .fr-nav__link {
+	padding: 0.4375rem 0.9375rem;
+	border: 1px solid transparent;
+	border-radius: var(--fr-radius-full);
+	font-weight: 600;
+	transition:
+		background-color var(--fr-fast) var(--fr-ease),
+		border-color var(--fr-fast) var(--fr-ease),
+		color var(--fr-fast) var(--fr-ease);
+}
+
+/* Outlined. */
+.fr-nav__item--accent > .fr-nav__link {
+	border-color: var(--fr-accent);
+	color: var(--fr-accent-deep);
+	background: transparent;
+}
+
+.fr-nav__item--accent > .fr-nav__link:hover {
+	background: var(--fr-accent-tint);
+	border-color: var(--fr-accent-deep);
+	color: var(--fr-accent-deep);
+}
+
+/* Filled. The loudest thing in the header by design. */
+.fr-nav__item--sale > .fr-nav__link {
+	background: var(--fr-accent);
+	border-color: var(--fr-accent);
+	color: #FFFFFF;
+}
+
+.fr-nav__item--sale > .fr-nav__link:hover {
+	background: var(--fr-accent-deep);
+	border-color: var(--fr-accent-deep);
+	color: #FFFFFF;
+}
+
+/*
+ * Wedding Deals â a third filled button in a deep burgundy, so the three read
+ * as one set while this one stands apart (client wanted it prominent).
+ * Chosen in Appearance â Menus: "Button â wedding (burgundy)". White text on
+ * it is well above AA.
+ */
+.fr-nav__item--wedding > .fr-nav__link { --fr-wedding: #2E5A47; background: var(--fr-wedding); border-color: var(--fr-wedding); color: #FFFFFF;
+}
+
+.fr-nav__item--wedding > .fr-nav__link:hover {
+	background: #1F4032; border-color: #1F4032; color: #FFFFFF;
+}
+
+/* Black ("Button â black"), New Arrivals since 2026-09-25. */
+.fr-nav__item--dark > .fr-nav__link {
+	background: var(--fr-ink);
+	border-color: var(--fr-ink);
+	color: #FFFFFF;
+}
+
+.fr-nav__item--dark > .fr-nav__link:hover {
+	background: var(--fr-ink-soft);
+	border-color: var(--fr-ink-soft);
+	color: #FFFFFF;
+}
+
+/*
+ * Below the widest screens the pills and the divider tighten together â between
+ * them they add roughly 55px the row cannot spare.
+ *
+ * This block has to sit after the rules above: media queries add no
+ * specificity, so an identical selector earlier in the file simply loses.
+ */
+@media (max-width: 1400px) {
+	.fr-nav__item--emphasis > .fr-nav__link {
+		padding-inline: 0.625rem;
+	}
+
+	.fr-nav__item:not(.fr-nav__item--emphasis) + .fr-nav__item--emphasis {
+		margin-left: 0.4375rem;
+		padding-left: 0.625rem;
+	}
+}
+
+@media (max-width: 1200px) {
+	/* The desktop divider is a left border between neighbours in a row. In the
+	   stacked panel the two promoted items lead the list instead, so the rule
+	   that separates them is drawn under the second of them. */
+	.fr-nav__item:not(.fr-nav__item--emphasis) + .fr-nav__item--emphasis {
+		margin-left: 0;
+		padding-left: 0;
+		border-left: 0;
+	}
+}
+
+/*
+ * Kept deliberately faint. Its whole job is to say "there is more here" â it
+ * should be findable when looked for and invisible when not, so it sits at low
+ * opacity and only comes forward on hover.
+ */
+.fr-nav__chev {
+	flex: none;
+	width: 9px;
+	height: auto;
+	margin-left: 0.0625rem;
+	opacity: 0.4;
+	transition:
+		opacity var(--fr-fast) var(--fr-ease),
+		transform var(--fr-med) var(--fr-ease);
+}
+
+.fr-nav__item--parent:hover > .fr-nav__link .fr-nav__chev,
+.fr-nav__item--parent:focus-within > .fr-nav__link .fr-nav__chev {
+	opacity: 0.85;
+	transform: translateY(1px);
+}
+
+.fr-nav__item--parent[data-open='true'] > .fr-nav__link .fr-nav__chev {
+	opacity: 0.85;
+	transform: rotate(180deg);
+}
+
+/* The toggle button exists for touch and keyboard; pointer devices use hover. */
+.fr-nav__toggle {
+	display: none;
+}
+
+/* ------------------------------------------------------------- mega panel */
+
+/*
+ * The panel spans the full viewport width while staying a child of its nav
+ * item, so hovering the trigger and moving into the panel is one continuous
+ * hover. Positioned against the header, not the item, so the columns line up
+ * with the page grid rather than with whichever word was hovered.
+ */
+/*
+ * A hover bridge across the dead space between the nav item and the panel.
+ *
+ * The nav item ends at its text, but the panel hangs off the bottom of the
+ * header â about 19px lower. Moving the mouse down crossed unhovered ground,
+ * :hover dropped, and the panel closed before it could be reached. This
+ * invisible strip extends the panel's hover area up to meet the item.
+ *
+ * It only becomes active once the panel is open, since the panel is
+ * pointer-events: none at rest.
+ */
+.fr-mega::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 100%;
+	height: 2rem;
+}
+
+.fr-mega {
+	position: absolute;
+	top: 100%;
+	left: 0;
+	right: 0;
+	transform: translateY(0.4rem);
+	z-index: 40;
+	background: var(--fr-mega-bg);
+	border-top: 1px solid var(--fr-line);
+	border-bottom: 1px solid var(--fr-line);
+	box-shadow: 0 24px 48px -32px rgb(0 0 0 / 0.4);
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	transition:
+		opacity var(--fr-med) var(--fr-ease),
+		transform var(--fr-med) var(--fr-ease-quart),
+		visibility 0s linear var(--fr-med);
+}
+
+.fr-nav__item--mega:hover > .fr-mega,
+.fr-nav__item--mega:focus-within > .fr-mega,
+.fr-nav__item--mega[data-open='true'] > .fr-mega {
+	opacity: 1;
+	visibility: visible;
+	pointer-events: auto;
+	transform: translateY(0);
+	transition-delay: 0s;
+}
+
+.fr-mega__inner {
+	display: grid;
+	gap: clamp(1.5rem, 2.5vw, 3rem);
+	/*
+	 * Deliberately narrower than the page shell. The panel background spans the
+	 * full width, but its contents sit in a tighter measure â a menu stretched
+	 * to 1680px leaves the columns marooned at opposite ends of the screen.
+	 * Tune with --fr-mega-width.
+	 */
+	width: min(100% - (var(--fr-gutter) * 2), var(--fr-mega-width));
+	margin-inline: auto;
+	padding-block: clamp(1.5rem, 2.5vw, 2.25rem);
+	grid-template-columns: minmax(0, 1fr);
+	align-items: start;
+}
+
+@media (min-width: 1000px) {
+	.fr-mega__inner {
+		/* Image on the left at a fixed share, columns take the rest. */
+		grid-template-columns: minmax(200px, 17rem) minmax(0, 1fr);
+	}
+}
+
+.fr-mega__cols {
+	display: grid;
+	gap: clamp(1rem, 2vw, 2.5rem);
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.fr-mega__col {
+	min-width: 0;
+}
+
+.fr-mega__heading {
+	display: block;
+	margin-bottom: var(--fr-space-3);
+	padding-bottom: var(--fr-space-2);
+	border-bottom: 1px solid var(--fr-line-strong);
+	font-size: var(--fr-text-2xs) !important;
+	font-weight: 600 !important;
+	letter-spacing: var(--fr-tracking-wider);
+	text-transform: uppercase;
+	/* A step darker than --fr-muted. On the panel's tinted ground, muted fell to
+	   4.08:1, under the 4.5:1 minimum for text this size. */
+	color: #2E5A47;
+	white-space: normal !important;
+}
+
+.fr-mega__heading:hover {
+	color: var(--fr-ink);
+}
+
+/*
+ * Icon beside a column heading.
+ *
+ * The heading is uppercase and letterspaced, so the icon is aligned on the cap
+ * height rather than the baseline â sitting it on the baseline leaves it
+ * looking dropped against all-caps text.
+ */
+.fr-mega__heading--icon {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.fr-mega__icon {
+	flex: none;
+	width: 17px;
+	height: 17px;
+	color: var(--fr-accent);
+	opacity: 0.85;
+	transition: opacity var(--fr-fast) var(--fr-ease);
+}
+
+.fr-mega__heading--icon:hover .fr-mega__icon {
+	opacity: 1;
+}
+
+.fr-mega__heading--highlight .fr-mega__icon {
+	opacity: 1;
+}
+
+/* A solo item reads as a link, so its icon steps back to match. */
+.fr-mega__col--solo .fr-mega__icon {
+	width: 15px;
+	height: 15px;
+	color: var(--fr-muted);
+}
+
+.fr-mega__col--solo .fr-mega__heading:hover .fr-mega__icon {
+	color: var(--fr-accent);
+}
+
+.fr-mega__heading--highlight {
+	color: var(--fr-accent-deep);
+	border-bottom-color: var(--fr-accent);
+}
+
+/*
+ * A second-level item with no children is a plain link, not a column heading.
+ * The rule underneath would be separating it from nothing, so it reads as a
+ * link instead.
+ */
+.fr-mega__col--solo .fr-mega__heading {
+	border-bottom: 0;
+	padding-bottom: 0;
+	margin-bottom: 0;
+	text-transform: none;
+	letter-spacing: var(--fr-tracking-snug);
+	font-size: var(--fr-text-sm) !important;
+	font-weight: 400 !important;
+	color: var(--fr-ink-soft);
+}
+
+.fr-mega__col--solo .fr-mega__heading:hover {
+	color: var(--fr-accent-deep);
+}
+
+.fr-mega__links {
+	display: grid;
+	gap: var(--fr-space-2);
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+/*
+ * Bullets.
+ *
+ * A drawn dot rather than list-style, so it can be positioned, coloured and
+ * animated. Each row is a two-column grid â marker, then link â which keeps the
+ * dot aligned to the first line when a long name wraps, instead of drifting to
+ * the vertical centre as an inline marker would.
+ */
+.fr-mega__links > li {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: start;
+	column-gap: 0.625rem;
+}
+
+.fr-mega__links > li::before {
+	content: '';
+	width: 5px;
+	height: 5px;
+	border-radius: 50%;
+	background: var(--fr-line-strong);
+	/* Sits on the optical centre of the first line, so it holds position when
+	   the link wraps. */
+	margin-top: 0.52em;
+	transition:
+		background-color var(--fr-fast) var(--fr-ease),
+		transform var(--fr-fast) var(--fr-ease);
+}
+
+.fr-mega__links > li:hover::before {
+	background: var(--fr-accent);
+	transform: scale(1.5);
+}
+
+/* The link shifts a touch on hover, so the row reads as one moving object
+   rather than a dot and a word behaving separately. */
+.fr-mega__link {
+	transition:
+		color var(--fr-fast) var(--fr-ease),
+		transform var(--fr-fast) var(--fr-ease);
+}
+
+.fr-mega__links > li:hover .fr-mega__link {
+	transform: translateX(2px);
+}
+
+/*
+ * Split columns, for lists long enough that one strip runs past the panel.
+ *
+ * CSS multi-column rather than grid: it fills top to bottom before starting the
+ * next column, so an alphabetical list still reads down the page. A grid would
+ * run left to right and scramble the order.
+ *
+ * The column itself spans extra tracks so the halves are readable rather than
+ * two very narrow strips.
+ */
+.fr-mega__col--split-2 .fr-mega__links,
+.fr-mega__col--split-3 .fr-mega__links {
+	display: block;
+	column-gap: clamp(1rem, 2vw, 2rem);
+}
+
+.fr-mega__col--split-2 .fr-mega__links { column-count: 2; }
+.fr-mega__col--split-3 .fr-mega__links { column-count: 3; }
+
+.fr-mega__col--split-2 .fr-mega__links > li,
+.fr-mega__col--split-3 .fr-mega__links > li {
+	/* Stop a link being torn across the column break. */
+	break-inside: avoid;
+	margin-bottom: var(--fr-space-2);
+}
+
+@media (min-width: 1000px) {
+	.fr-mega__col--split-2 { grid-column: span 2; }
+	.fr-mega__col--split-3 { grid-column: span 3; }
+}
+
+.fr-mega__link {
+	display: inline-block;
+	font-size: var(--fr-text-sm) !important;
+	font-weight: 400 !important;
+	color: var(--fr-ink-soft);
+	white-space: normal !important;
+	transition: color var(--fr-fast) var(--fr-ease);
+}
+
+.fr-mega__link:hover {
+	color: var(--fr-accent-deep);
+}
+
+/* ---------------------------------------------------------- panel feature */
+
+.fr-mega__feature {
+	position: relative;
+	display: block;
+	overflow: hidden;
+	border-radius: var(--fr-radius-lg);
+	background: var(--fr-surface-deep);
+	/* Square. A portrait panel made the whole menu unnecessarily tall, and the
+	   columns rarely need that much height to sit beside. */
+	aspect-ratio: 1;
+	text-decoration: none;
+	isolation: isolate;
+}
+
+.fr-mega__feature-media {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transform: none;
+	transition: transform var(--fr-slow) var(--fr-ease-quart);
+	z-index: -1;
+}
+
+.fr-mega__feature:hover .fr-mega__feature-media {
+	transform: none;
+}
+
+.fr-mega__feature::after {
+	content: '';
+	position: absolute;
+	inset: 30% 0 0;
+	z-index: -1;
+	background: linear-gradient(
+		to bottom,
+		rgb(0 0 0 / 0) 0%,
+		rgb(0 0 0 / 0.5) 55%,
+		rgb(11 34 25 / 0.84) 100%
+	);
+}
+
+.fr-mega__feature-body {
+	position: absolute;
+	inset-inline: 0;
+	bottom: 0;
+	display: grid;
+	gap: 0.35rem;
+	padding: clamp(1rem, 1.6vw, 1.5rem);
+	color: oklch(0.99 0 0);
+}
+
+.fr-mega__feature-heading {
+	font-size: var(--fr-text-lg);
+	font-weight: 700;
+	line-height: 1.15;
+	letter-spacing: var(--fr-tracking-tight);
+	white-space: normal;
+}
+
+.fr-mega__feature-text {
+	font-size: var(--fr-text-xs);
+	color: oklch(0.99 0 0 / 0.82);
+	white-space: normal;
+}
+
+.fr-mega__feature-cta {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	margin-top: var(--fr-space-2);
+	font-size: var(--fr-text-2xs);
+	font-weight: 600;
+	letter-spacing: var(--fr-tracking-wide);
+	text-transform: uppercase;
+}
+
+.fr-mega__feature-cta svg {
+	width: 11px;
+	height: 11px;
+	transition: transform var(--fr-fast) var(--fr-ease);
+}
+
+.fr-mega__feature:hover .fr-mega__feature-cta svg {
+	transform: translate(2px, -2px);
+}
+
+/* --------------------------------------------------- plain dropdown fallback */
+
+.fr-subnav {
+	position: absolute;
+	top: 100%;
+	left: 0;
+	z-index: 40;
+	min-width: 13rem;
+	display: grid;
+	gap: 2px;
+	padding: var(--fr-space-3);
+	margin: 0;
+	list-style: none;
+	background: var(--fr-card);
+	border: 1px solid var(--fr-line);
+	border-radius: var(--fr-radius);
+	box-shadow: 0 18px 36px -26px rgb(0 0 0 / 0.4);
+	opacity: 0;
+	visibility: hidden;
+	transform: translateY(0.4rem);
+	transition:
+		opacity var(--fr-fast) var(--fr-ease),
+		transform var(--fr-fast) var(--fr-ease),
+		visibility 0s linear var(--fr-fast);
+}
+
+.fr-nav__item--parent:not(.fr-nav__item--mega):hover > .fr-subnav,
+.fr-nav__item--parent:not(.fr-nav__item--mega):focus-within > .fr-subnav,
+.fr-nav__item--parent[data-open='true'] > .fr-subnav {
+	opacity: 1;
+	visibility: visible;
+	transform: translateY(0);
+	transition-delay: 0s;
+}
+
+.fr-subnav__link {
+	display: block;
+	padding: 0.4rem 0.6rem;
+	border-radius: var(--fr-radius-sm);
+	font-size: var(--fr-text-sm) !important;
+	font-weight: 400 !important;
+	color: var(--fr-ink-soft);
+	white-space: normal !important;
+}
+
+.fr-subnav__link:hover {
+	background: var(--fr-surface);
+	color: var(--fr-ink);
+}
+
+/*
+ * The menu scrim. Hidden outright unless the panel is open â the `hidden`
+ * attribute is toggled in script, and this makes sure it never intercepts a
+ * click on desktop where the nav is an ordinary row.
+ */
+.fr-navscrim {
+	position: fixed;
+	inset: 0;
+	z-index: 110;
+	background: rgb(0 0 0 / 0.42);
+}
+
+.fr-navscrim[hidden] { display: none; }
+
+/* Only the slide-out panel has a close button. */
+.fr-nav__close { display: none; }
+
+/*
+ * Carries .fr-iconbtn so it is the same 42px square as search and cart.
+ *
+ * It used to be a 36x24 button of its own, which left the three centres 50px,
+ * 50px and 47px apart â the edge gaps matched but the buttons did not, so the
+ * row read as unevenly spaced.
+ */
+.fr-header__burger {
+	display: none;
+}
+
+.fr-burger {
+	display: grid;
+	gap: 4.5px;
+	width: 19px;
+}
+
+.fr-burger span {
+	display: block;
+	height: 1.6px;
+	background: currentColor;
+	border-radius: 2px;
+}
+
+@media (max-width: 1200px) {
+	.fr-header__burger { display: grid; }
+
+	/*
+	 * Push the icons to the right edge.
+	 *
+	 * On desktop the nav sits between logo and actions with flex: 1 and eats
+	 * the slack. Below the breakpoint the nav is position: fixed and leaves the
+	 * flow entirely, so nothing did â the actions simply sat one gap after the
+	 * logo. At 375px that was invisible because logo + gap + icons happened to
+	 * fill the row exactly; at any wider phone the slack showed.
+	 */
+	.fr-header__actions { margin-inline-start: auto; }
+
+	/*
+	 * A panel down the right-hand side rather than a full-screen takeover.
+	 *
+	 * 70% leaves a strip of the page showing, which is both the way back out â
+	 * tapping it closes the panel â and a reminder that the page is still
+	 * there underneath. Capped so it does not become an absurdly wide menu on
+	 * a large tablet.
+	 */
+	.fr-nav {
+		position: fixed;
+		inset: 0 0 0 auto;
+		z-index: 120;
+		width: min(80%, 460px);
+		background: var(--fr-card);
+		border-left: 1px solid var(--fr-line);
+		padding: var(--fr-space-6) var(--fr-space-5) var(--fr-space-8);
+		display: block;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		box-shadow: -24px 0 60px rgb(0 0 0 / 0.16);
+		transform: translateX(100%);
+		visibility: hidden;
+		transition:
+			transform var(--fr-med) var(--fr-ease-quart),
+			visibility var(--fr-med) var(--fr-ease-quart);
+	}
+
+	.fr-nav[data-open='true'] {
+		transform: translateX(0);
+		visibility: visible;
+	}
+
+	.fr-nav__close {
+		display: grid;
+		place-items: center;
+		width: 38px;
+		height: 38px;
+		margin: 0 0 var(--fr-space-4) auto;
+		padding: 0;
+		border: 1px solid var(--fr-line);
+		border-radius: var(--fr-radius-full);
+		background: none;
+		color: var(--fr-ink);
+		cursor: pointer;
+	}
+
+	.fr-nav__close:hover {
+		background: var(--fr-surface-deep);
+		border-color: var(--fr-line-strong);
+	}
+
+	/*
+	 * The two promoted items lead the list as buttons.
+	 *
+	 * `order` rather than reordering the menu itself: the running order in the
+	 * admin is the desktop order, where these two belong at the end after a
+	 * divider. Only the stacked panel wants them first.
+	 */
+	.fr-nav__item--accent,
+	.fr-nav__item--dark { order: -2; }
+	.fr-nav__item--sale { order: -1; }
+	/* Same slot as Sale; it follows Sale in the menu, so it lands right under it. */
+	.fr-nav__item--wedding { order: -1; }
+
+	.fr-nav__item--emphasis {
+		border-bottom: 0;
+		margin-bottom: var(--fr-space-2);
+	}
+
+	/*
+	 * `flex`, not the inline-flex the row uses. Inline-flex sizes to its text,
+	 * so the two buttons came out 147px and 132px wide inside a 251px column â
+	 * two different widths, neither filling the panel.
+	 */
+	.fr-nav__item--emphasis > .fr-nav__link {
+		display: flex;
+		width: 100%;
+		justify-content: center;
+		padding: 0.875rem 1.25rem;
+		border: 1px solid transparent;
+		border-radius: var(--fr-radius-full);
+		font-size: var(--fr-text-sm);
+		font-weight: 700;
+		color: var(--fr-paper);
+	}
+
+	/*
+	 * Bronze for New Arrivals, ink for Sale Items â two filled buttons that are
+	 * plainly different destinations rather than one control split in two.
+	 *
+	 * bronze-deep rather than bronze: paper text on the lighter bronze measures
+	 * 3.3:1, which is below the 4.5:1 needed at this size. The deep tone reads
+	 * as the same brand colour and clears it at 5.4:1.
+	 */
+	/* "Black" is desktop-only: here Sale Items is already black, and two black
+	   buttons stacked would read as one. New Arrivals stays bronze on phones. */
+	.fr-nav__item--accent > .fr-nav__link,
+	.fr-nav__item--dark > .fr-nav__link,
+	.fr-nav__item--dark > .fr-nav__link:hover {
+		background: var(--fr-accent-deep);
+		border-color: var(--fr-accent-deep);
+	}
+
+	.fr-nav__item--sale > .fr-nav__link {
+		background: var(--fr-ink);
+		border-color: var(--fr-ink);
+	}
+
+	.fr-nav__item--wedding > .fr-nav__link {
+		background: #2E5A47;
+		border-color: #2E5A47;
+	}
+
+	/* The last promoted item carries the rule that separates them from the
+	   ordinary categories below â Sale, or Wedding Deals when it follows. */
+	.fr-nav__item--sale,
+	.fr-nav__item--wedding {
+		padding-bottom: var(--fr-space-4);
+		margin-bottom: var(--fr-space-4);
+		border-bottom: 1px solid var(--fr-line);
+	}
+
+	.fr-nav__list:has(.fr-nav__item--wedding) > .fr-nav__item--sale {
+		padding-bottom: 0;
+		margin-bottom: var(--fr-space-2);
+		border-bottom: 0;
+	}
+
+	.fr-nav__list {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0;
+	}
+
+	.fr-nav__item {
+		border-bottom: 1px solid var(--fr-line);
+	}
+
+	.fr-nav__link {
+		padding-block: var(--fr-space-4);
+		font-size: var(--fr-text-lg);
+	}
+
+	/* Chevron is replaced by a real button, so the parent link still navigates
+	   while the button opens the panel. Tapping a parent link on mobile should
+	   go to that category, not trap you in an accordion. */
+	.fr-nav__chev { display: none; }
+
+	.fr-nav__item--parent {
+		position: relative;
+	}
+
+	.fr-nav__toggle {
+		display: block;
+		position: absolute;
+		top: 0;
+		right: 0;
+		width: 3.25rem;
+		height: 3.5rem;
+		/*
+		 * Above the panel it opens.
+		 *
+		 * The button is 56px tall against a 54px row, so its bottom edge sits
+		 * over the top of the expanded panel. Painted order decided which of
+		 * them received a tap in that strip, and the panel is a later sibling â
+		 * so part of the button people press to collapse the menu was dead.
+		 */
+		z-index: 1;
+		background: transparent;
+		border: 0;
+		color: var(--fr-ink-soft);
+	}
+
+	.fr-nav__toggle::before,
+	.fr-nav__toggle::after {
+		content: '';
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: 13px;
+		height: 1.6px;
+		background: currentColor;
+		border-radius: 2px;
+		transform: translate(-50%, -50%);
+		transition: transform var(--fr-fast) var(--fr-ease);
+	}
+
+	.fr-nav__toggle::after {
+		transform: translate(-50%, -50%) rotate(90deg);
+	}
+
+	.fr-nav__item[data-open='true'] > .fr-nav__toggle::after {
+		transform: translate(-50%, -50%) rotate(0deg);
+	}
+
+	/* Panels and dropdowns collapse into the flow rather than overlaying. */
+	.fr-mega,
+	.fr-subnav {
+		position: static;
+		width: auto;
+		max-width: none;
+		transform: none;
+		opacity: 1;
+		visibility: visible;
+		pointer-events: auto;
+		border: 0;
+		border-radius: 0;
+		box-shadow: none;
+		background: transparent;
+		padding: 0;
+		display: none;
+		transition: none;
+	}
+
+	.fr-nav__item[data-open='true'] > .fr-mega,
+	.fr-nav__item[data-open='true'] > .fr-subnav {
+		display: block;
+		padding-bottom: var(--fr-space-4);
+	}
+
+	.fr-mega__inner {
+		display: block;
+		width: auto;
+		padding-block: 0;
+	}
+
+	.fr-mega__cols {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: var(--fr-space-4);
+	}
+
+	.fr-mega__heading {
+		margin-bottom: var(--fr-space-2);
+	}
+
+	.fr-mega__links {
+		gap: var(--fr-space-1);
+		padding-left: var(--fr-space-2);
+	}
+
+	.fr-mega__link,
+	.fr-subnav__link {
+		display: block;
+		padding-block: 0.3rem;
+		font-size: var(--fr-text-base) !important;
+	}
+
+	/* The panel image is decorative on a phone and costs a lot of scrolling. */
+	.fr-mega__feature { display: none; }
+}
+
+/* Search bar */
+
+.fr-searchbar {
+	border-top: 1px solid var(--fr-line);
+	background: var(--fr-surface);
+}
+
+.fr-searchbar[hidden] { display: none; }
+
+.fr-searchbar__form {
+	display: flex;
+	gap: var(--fr-space-3);
+	width: min(100% - (var(--fr-gutter) * 2), 720px);
+	margin-inline: auto;
+	padding-block: var(--fr-space-4);
+}
+
+.fr-searchbar__input {
+	flex: 1;
+	padding: 0.8125rem 1.125rem;
+	background: var(--fr-paper);
+	border: 1px solid var(--fr-line-strong);
+	border-radius: var(--fr-radius-full);
+}
+
+.fr-searchbar__input::placeholder { color: var(--fr-muted); }
+
+/* ---------------------------------------------------------------- sections */
+
+.fr-main {
+	padding-block: clamp(2rem, 5vw, 4rem) var(--fr-space-9);
+}
+
+/*
+ * A full-bleed hero meets the header directly, with no band of paper between
+ * them. The top padding exists to keep ordinary page content off the header, so
+ * it is dropped only when the hero is the thing sitting against it.
+ */
+.fr-main:has(> .fr-hero) {
+	padding-top: 0;
+}
+
+.fr-section + .fr-section {
+	margin-top: var(--fr-space-9);
+}
+
+/* Storefront emits ul.fr-products-grid; map it onto the theme grid. */
+ul.fr-products-grid {
+	display: grid;
+	gap: clamp(1rem, 2vw, 2rem) clamp(0.75rem, 1.5vw, 1.5rem);
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+@media (min-width: 640px) {
+	ul.fr-products-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/*
+ * Four across unless the archive has been asked for something narrower.
+ *
+ * Only at this width: below it the grid is already three or two, so the choice
+ * has nothing left to change and the switcher is hidden to match. --fr-cols is
+ * set on the results column alone, so related and upsell rows keep the default.
+ */
+@media (min-width: 1100px) {
+	ul.fr-products-grid { grid-template-columns: repeat(var(--fr-cols, 4), minmax(0, 1fr)); }
+}
+
+ul.fr-products-grid li.fr-product-item {
+	width: auto !important;
+	margin: 0 !important;
+	float: none !important;
+	clear: none !important;
+}
+
+.fr-card__media {
+	position: relative;
+	display: block;
+	text-decoration: none;
+}
+
+.fr-card__imagelink {
+	display: block;
+	text-decoration: none;
+}
+
+/*
+ * Hover action: Add to cart, desktop only.
+ *
+ * Hidden by default and switched on only for a fine pointer that can hover on
+ * a screen at least 768px wide. Everything else â phones, tablets, touch
+ * laptops in tablet mode, hover-capable Android phones (stylus), a desktop
+ * window dragged narrow â never gets it: on a small tile it covered most of the
+ * photograph, and tapping the card opens the product, where there is a
+ * full-size quantity stepper and Add to cart.
+ *
+ * On desktop it is revealed on hover, and on keyboard focus so it is reachable
+ * without a mouse. There used to be a View button beside it; it was removed
+ * because the whole card already opens the product.
+ */
+.fr-card__actions {
+	position: absolute;
+	inset-inline: 0;
+	bottom: 0;
+	z-index: 2;
+	display: none;
+	padding: var(--fr-space-3);
+}
+
+.fr-cardbtn {
+	flex: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.4rem;
+	min-width: 0;
+	padding: 0.625rem 0.75rem;
+	border: 1px solid var(--fr-line);
+	border-radius: var(--fr-radius-full);
+	background: var(--fr-card);
+	color: var(--fr-ink);
+	font-size: var(--fr-text-xs);
+	font-weight: 600;
+	letter-spacing: var(--fr-tracking-snug);
+	line-height: 1;
+	text-decoration: none;
+	white-space: nowrap;
+	box-shadow: 0 6px 18px -10px rgb(0 0 0 / 0.45);
+	transition:
+		background-color var(--fr-fast) var(--fr-ease),
+		color var(--fr-fast) var(--fr-ease),
+		border-color var(--fr-fast) var(--fr-ease);
+}
+
+.fr-cardbtn svg {
+	flex: none;
+	width: 15px;
+	height: 15px;
+}
+
+.fr-cardbtn span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.fr-cardbtn:hover,
+.fr-cardbtn:focus-visible {
+	background: var(--fr-ink);
+	border-color: var(--fr-ink);
+	color: var(--fr-paper);
+}
+
+/* Storefront marks the button "added" and appends its own View cart link. */
+.fr-cardbtn.loading {
+	opacity: 0.65;
+	pointer-events: none;
+}
+
+.fr-cardbtn.added::after {
+	content: '';
+}
+
+/* Same on the product page: the cart drawer confirms the add, so no tick on the
+   button and no "View cart" link beside it (the tick also wrapped under the label). */
+/* Storefront's tick is `.fr-store button.button.added::after` (0,3,1). */
+.fr-store form.fr-product-cart button.fr-single-add-btn.added::after,
+form.fr-product-cart button.fr-single-add-btn.button.added::after { content: none; }
+
+form.fr-product-cart .added_to_cart,
+.fr-card__actions .added_to_cart {
+	display: none;
+}
+
+/* Desktop: present, but invisible until the card is hovered or something
+   inside it is focused, so the photograph is unobstructed at rest. */
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+	.fr-card__actions {
+		display: flex;
+		opacity: 0;
+		transform: translateY(0.5rem);
+		transition:
+			opacity var(--fr-med) var(--fr-ease),
+			transform var(--fr-med) var(--fr-ease);
+	}
+
+	.fr-card:hover .fr-card__actions,
+	.fr-card:focus-within .fr-card__actions {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+/* Cards fill their grid cell so a row of them lines up regardless of how many
+   lines each product name wraps to. */
+ul.fr-products-grid li.fr-product-item,
+.fr-products > .fr-card {
+	display: flex;
+	flex-direction: column;
+}
+
+.fr-card__name a {
+	text-decoration: none;
+}
+
+.fr-card__name a:hover {
+	color: var(--fr-accent-deep);
+}
+
+/* ------------------------------------------------------------------ footer */
+
+/* ----------------------------------------------------------------- footer */
+
+.fr-footer {
+	padding-top: clamp(2.5rem, 5vw, 4.5rem);
+	background: var(--fr-surface-deep);
+	border-top: 1px solid var(--fr-line);
+}
+
+/*
+ * Full site width, matching every other band on the page.
+ *
+ * The emptiness this band used to read with was a column-count problem, not a
+ * width one: four columns across 1329px gave each list more room than it had
+ * content for. Five narrower columns and tighter gutters fill the same measure.
+ */
+.fr-footer__inner {
+	display: grid;
+	gap: var(--fr-space-6);
+	grid-template-columns: 1fr;
+	padding-bottom: var(--fr-space-8);
+}
+
+@media (min-width: 640px) {
+	.fr-footer__inner {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--fr-space-7) var(--fr-space-6);
+	}
+
+	.fr-footer__brand { grid-column: 1 / -1; }
+}
+
+@media (min-width: 1100px) {
+	.fr-footer__inner {
+		/*
+		 * Brand and Visit carry prose and addresses, so they take the wider
+		 * shares; the three link columns need only their longest label.
+		 */
+		grid-template-columns:
+			minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr)
+			minmax(0, 1fr) minmax(0, 1.35fr);
+		gap: clamp(1.75rem, 2.4vw, 2.5rem);
+	}
+
+	.fr-footer__brand { grid-column: auto; }
+}
+
+
+.fr-footer__brand img {
+	height: 28px;
+	width: auto;
+	margin-bottom: var(--fr-space-3);
+}
+
+.fr-footer__meta {
+	font-size: var(--fr-text-2xs);
+	letter-spacing: var(--fr-tracking-wider);
+	text-transform: uppercase;
+	color: var(--fr-muted);
+	margin-bottom: var(--fr-space-4);
+}
+
+.fr-footer__blurb,
+.fr-footer__note {
+	font-size: var(--fr-text-sm);
+	color: var(--fr-ink-soft);
+	max-width: 34ch;
+}
+
+.fr-footer__heading {
+	font-size: var(--fr-text-2xs);
+	font-weight: 600;
+	letter-spacing: var(--fr-tracking-wider);
+	text-transform: uppercase;
+	color: var(--fr-muted);
+	margin-bottom: var(--fr-space-4);
+}
+
+.fr-footer__list {
+	display: grid;
+	gap: var(--fr-space-3);
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.fr-footer__list a {
+	font-size: var(--fr-text-sm);
+	text-decoration: none;
+	color: var(--fr-ink-soft);
+	transition: color var(--fr-fast) var(--fr-ease);
+}
+
+.fr-footer__list a:hover { color: var(--fr-accent-deep); }
+
+/*
+ * Category rows carry the same icon set as the mega menu, so a category reads
+ * the same wherever it appears. The icon sits inside the anchor: it is part of
+ * the link, not decoration beside it, so it lights up on hover with the label.
+ */
+.fr-footer__list--icon a {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 0.5rem;
+	align-items: start;
+}
+
+.fr-footer__caticon {
+	width: 15px;
+	height: 15px;
+	/* Optical centre of the first line, so it holds when a label wraps. */
+	margin-top: 0.18em;
+	color: var(--fr-muted);
+	transition: color var(--fr-fast) var(--fr-ease);
+}
+
+.fr-footer__list--icon a:hover .fr-footer__caticon { color: var(--fr-accent); }
+
+/*
+ * The Help column has no icons to align to, so it gets the same dot the mega
+ * menu uses for its deepest level â enough to bind the list into a column
+ * without competing with the icon lists either side of it.
+ */
+.fr-footer__list--bullet > li {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 0.5rem;
+	align-items: start;
+}
+
+.fr-footer__list--bullet > li::before {
+	content: '';
+	width: 5px;
+	height: 5px;
+	border-radius: 50%;
+	background: var(--fr-line-strong);
+	margin-top: 0.55em;
+	transition:
+		background-color var(--fr-fast) var(--fr-ease),
+		transform var(--fr-fast) var(--fr-ease);
+}
+
+.fr-footer__list--bullet > li:hover::before {
+	background: var(--fr-accent);
+	transform: scale(1.5);
+}
+
+/*
+ * Delivery and payment, under the blurb. Two lines of fact rather than filler:
+ * they give the brand column the height its neighbours have, and they answer
+ * the two questions a footer actually gets asked.
+ */
+ul.fr-footer__assure {
+	display: grid;
+	gap: var(--fr-space-2);
+	list-style: none;
+	margin: var(--fr-space-6) 0 0;
+	padding: 0;
+	max-width: 34ch;
+}
+
+.fr-footer__assure > li {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 0.5rem;
+	align-items: start;
+	font-size: var(--fr-text-xs);
+	color: var(--fr-muted);
+}
+
+/* Contact rows: icon, then text, with the icon holding the first line. */
+.fr-footer__list--contact > li {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 0.5rem;
+	align-items: start;
+	font-size: var(--fr-text-sm);
+	color: var(--fr-ink-soft);
+}
+
+.fr-footer__icon {
+	width: 15px;
+	height: 15px;
+	margin-top: 0.2em;
+	color: var(--fr-muted);
+	flex: none;
+}
+
+/* Showroom: name, address and its own numbers as one block. */
+.fr-showroom__address {
+	display: block;
+	text-decoration: none;
+	color: var(--fr-ink-soft);
+	line-height: 1.45;
+}
+
+.fr-showroom__address:hover { color: var(--fr-accent-deep); }
+
+.fr-showroom__name {
+	display: block;
+	font-size: var(--fr-text-2xs);
+	font-weight: 600;
+	letter-spacing: var(--fr-tracking-wide);
+	text-transform: uppercase;
+	color: var(--fr-muted);
+	margin-bottom: 0.15rem;
+}
+
+.fr-showroom__phones {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 var(--fr-space-3);
+	margin-top: 0.35rem;
+}
+
+.fr-showroom__phones a {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	font-size: var(--fr-text-sm);
+	font-variant-numeric: tabular-nums;
+	text-decoration: none;
+	color: var(--fr-ink-soft);
+}
+
+.fr-showroom__phones a:hover { color: var(--fr-accent-deep); }
+
+/* Smaller than the column icons: this one marks a number, it does not head a
+   row, and at 15px it read as a second bullet level. */
+.fr-showroom__phoneicon {
+	width: 12px;
+	height: 12px;
+	color: var(--fr-muted);
+	flex: none;
+	transition: color var(--fr-fast) var(--fr-ease);
+}
+
+.fr-showroom__phones a:hover .fr-showroom__phoneicon { color: var(--fr-accent); }
+
+/* The Visit column carries more per row than the link columns, so it breathes. */
+.fr-footer__list--contact { gap: var(--fr-space-4); }
+
+/* Social */
+
+/*
+ * Set off from the text above and below it. The buttons are 38px objects in a
+ * column of 20px text lines, so the type-scale rhythm reads as crowding against
+ * them â they need their own breathing room, above and below.
+ *
+ * Qualified with `ul` on purpose: the `ul[class]` reset near the top of this
+ * file is (0,1,1), so a bare `.fr-social` loses the margin outright and the
+ * icons sit flush against the paragraphs either side.
+ */
+ul.fr-social {
+	display: flex;
+	gap: var(--fr-space-2);
+	list-style: none;
+	margin-block: var(--fr-space-6);
+	margin-inline: 0;
+	padding: 0;
+}
+
+.fr-social__link {
+	display: grid;
+	place-items: center;
+	width: 38px;
+	height: 38px;
+	border: 1px solid var(--fr-line-strong);
+	border-radius: var(--fr-radius-full);
+	color: var(--fr-ink-soft);
+	transition:
+		background-color var(--fr-fast) var(--fr-ease),
+		border-color var(--fr-fast) var(--fr-ease),
+		color var(--fr-fast) var(--fr-ease);
+}
+
+.fr-social__link svg {
+	width: 17px;
+	height: 17px;
+}
+
+.fr-social__link:hover {
+	background: var(--fr-ink);
+	border-color: var(--fr-ink);
+	color: var(--fr-paper);
+}
+
+.fr-footer__base {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--fr-space-3);
+	padding-block: var(--fr-space-5);
+	border-top: 1px solid var(--fr-line);
+	font-size: var(--fr-text-xs);
+	color: var(--fr-muted);
+}
+
+.fr-footer__base p { margin: 0; max-width: none; }
+
+/* Credit */
+
+.fr-footer__credit {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.fr-credit {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	font-weight: 500;
+	text-decoration: none;
+	color: var(--fr-ink-soft);
+	transition: color var(--fr-fast) var(--fr-ease);
+}
+
+.fr-credit:hover { color: var(--fr-accent-deep); }
+
+.fr-credit__mark {
+	width: 13px;
+	height: 13px;
+	position: relative;
+	top: 1px;
+}
+
+/* ------------------------------------------------------------------- misc */
+
+.fr-empty {
+	padding-block: var(--fr-space-9);
+	text-align: center;
+}
+
+.fr-empty p {
+	margin-inline: auto;
+}
+
+.fr-empty .fr-btn {
+	margin-top: var(--fr-space-5);
+}
+
+.fr-page__head {
+	margin-bottom: var(--fr-space-6);
+	padding-bottom: var(--fr-space-5);
+	border-bottom: 1px solid var(--fr-line);
+}
+
+.fr-page__title {
+	font-size: var(--fr-text-3xl);
+}
+
+.fr-page__sub {
+	margin-top: var(--fr-space-2);
+	font-size: var(--fr-text-2xs);
+	font-weight: 500;
+	letter-spacing: var(--fr-tracking-wide);
+	text-transform: uppercase;
+	color: var(--fr-muted);
+}
+
+.fr-postlist {
+	display: grid;
+	gap: var(--fr-space-6);
+	max-width: 70ch;
+}
+
+.fr-post__title {
+	font-size: var(--fr-text-xl);
+}
+
+.fr-post__title a { text-decoration: none; }
+
+/* ---------------------------------------------------------- archive header */
+
+.fr-crumbs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--fr-space-2);
+	font-size: var(--fr-text-xs);
+	color: var(--fr-muted);
+	margin-bottom: var(--fr-space-5);
+}
+
+/*
+ * Hidden on a phone. A wrapped four-level trail cost two lines above the fold
+ * and duplicated the back button; the categories are still one tap away in the
+ * menu, and the trail remains for wider screens and for search engines reading
+ * the desktop markup.
+ */
+@media (max-width: 899.98px) {
+	.fr-crumbs { display: none; }
+}
+
+.fr-crumbs a { text-decoration: none; }
+.fr-crumbs a:hover { color: var(--fr-accent-deep); }
+
+.fr-archive-head {
+	margin-bottom: var(--fr-space-7);
+}
+
+/* -------------------------------------------------------- category banner */
+
+/*
+ * The banner is a wide image with the heading sitting on it. Source images are
+ * 16:9, which is far too tall for a page header, so the frame is a shallower
+ * band and object-fit crops it â the generation prompt keeps the subject to the
+ * right and the left third clear, so the text always lands on quiet pixels.
+ */
+.fr-banner {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	border-radius: var(--fr-radius-lg);
+	background: var(--fr-surface-deep);
+	margin-bottom: var(--fr-space-6);
+	/*
+	 * min-height rather than a hard aspect-ratio: the banner now carries the
+	 * heading, count, description and subcategory pills, and a category with
+	 * many children would otherwise have them clipped. The ratios below are the
+	 * floor, and content grows the band when it needs to.
+	 */
+	display: flex;
+	min-height: min(78vw, 26rem);
+}
+
+@media (min-width: 700px) {
+	.fr-banner { min-height: min(42vw, 24rem); }
+}
+
+@media (min-width: 1200px) {
+	.fr-banner { min-height: 24rem; }
+}
+
+.fr-banner__media {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: center;
+	z-index: -1;
+}
+
+/* Scrim reads left-to-right so the text side darkens and the product side stays
+   bright. Flipped on narrow screens where the text sits at the bottom. */
+.fr-banner::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: linear-gradient(
+		to top,
+		rgb(11 34 25 / 0.82) 0%,
+		rgb(0 0 0 / 0.5) 45%,
+		rgb(0 0 0 / 0.1) 100%
+	);
+}
+
+@media (min-width: 700px) {
+	.fr-banner::after {
+		background: linear-gradient(
+			to right,
+			rgb(11 34 25 / 0.78) 0%,
+			rgb(0 0 0 / 0.52) 42%,
+			rgb(0 0 0 / 0.12) 72%,
+			rgb(0 0 0 / 0) 100%
+		);
+	}
+}
+
+.fr-banner__inner {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	justify-content: end;
+	width: 100%;
+	padding: clamp(1.25rem, 3vw, 3rem);
+	color: oklch(0.99 0 0);
+}
+
+@media (min-width: 700px) {
+	.fr-banner__inner {
+		justify-content: center;
+		max-width: 52ch;
+	}
+}
+
+.fr-banner__inner .fr-archive-title {
+	color: inherit;
+	margin-bottom: var(--fr-space-2);
+}
+
+.fr-banner__inner .fr-archive-count {
+	color: oklch(0.99 0 0 / 0.8);
+	margin-top: 0;
+}
+
+.fr-banner__intro {
+	margin-top: var(--fr-space-3);
+	max-width: 52ch;
+	font-size: var(--fr-text-sm);
+	color: oklch(0.99 0 0 / 0.86);
+}
+
+.fr-banner__intro p { max-width: none; }
+
+.fr-crumbs--on-banner {
+	color: oklch(0.99 0 0 / 0.75);
+	margin-bottom: var(--fr-space-3);
+}
+
+.fr-crumbs--on-banner a { color: inherit; }
+.fr-crumbs--on-banner a:hover { color: oklch(0.99 0 0); }
+
+/*
+ * Chips on the banner. Frosted rather than solid: a solid light pill would sit
+ * on the photograph like a sticker, where a translucent one lets the image read
+ * through and keeps the banner feeling like a single surface.
+ */
+.fr-chips--on-banner {
+	margin-top: var(--fr-space-5);
+}
+
+.fr-chips--on-banner .fr-chip {
+	background: oklch(0.99 0 0 / 0.14);
+	border-color: oklch(0.99 0 0 / 0.34);
+	color: oklch(0.99 0 0);
+	backdrop-filter: blur(6px);
+	-webkit-backdrop-filter: blur(6px);
+}
+
+.fr-chips--on-banner .fr-chip:hover {
+	background: #FFFFFF; border-color: #FFFFFF; color: #1F2D27;
+}
+
+.fr-chips--on-banner .fr-chip__n {
+	color: oklch(0.99 0 0 / 0.7);
+}
+
+.fr-chips--on-banner .fr-chip:hover .fr-chip__n {
+	color: #5A6B62;
+}
+
+.fr-archive-title {
+	font-size: var(--fr-text-3xl);
+}
+
+.fr-archive-count {
+	font-size: var(--fr-text-2xs);
+	font-weight: 500;
+	letter-spacing: var(--fr-tracking-wide);
+	text-transform: uppercase;
+	color: var(--fr-muted);
+	margin-top: var(--fr-space-2);
+}
+
+.fr-archive-intro {
+	max-width: 70ch;
+	margin-top: var(--fr-space-4);
+	color: var(--fr-ink-soft);
+}
+
+/* Storefront's ordering select */
+.fr-archive-sort select,
+.fr-ordering select {
+	padding: 0.625rem 2.25rem 0.625rem 1rem;
+	background: var(--fr-paper);
+	border: 1px solid var(--fr-line-strong);
+	border-radius: var(--fr-radius-full);
+	font-size: var(--fr-text-sm);
+	appearance: none;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 5l3 3 3-3' stroke='%23555' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 0.875rem center;
+	background-size: 12px;
+}
+
+/* Subcategory chips */
+.fr-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--fr-space-2);
+	margin-top: var(--fr-space-5);
+}
+
+.fr-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--fr-space-2);
+	padding: 0.4375rem 0.875rem;
+	border: 1px solid var(--fr-line);
+	border-radius: var(--fr-radius-full);
+	background: var(--fr-surface);
+	font-size: var(--fr-text-sm);
+	text-decoration: none;
+	transition:
+		background-color var(--fr-fast) var(--fr-ease),
+		border-color var(--fr-fast) var(--fr-ease);
+}
+
+.fr-chip:hover {
+	background: var(--fr-accent-tint);
+	border-color: var(--fr-accent);
+	color: var(--fr-ink);
+}
+
+.fr-chip__n {
+	font-size: var(--fr-text-2xs);
+	color: var(--fr-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------ single product */
+
+/*
+ * Named areas rather than source order, because the three blocks want a
+ * different arrangement at each size: stacked with the name and price leading
+ * on a phone, and the gallery beside a right-hand column on a desktop.
+ */
+.fr-product__layout {
+	display: grid;
+	gap: clamp(1.5rem, 4vw, 4rem);
+	row-gap: var(--fr-space-5);
+	align-items: start;
+	grid-template-areas:
+		'head'
+		'gallery'
+		'buy';
+}
+
+.fr-product__head { grid-area: head; }
+.fr-gallery { grid-area: gallery; }
+.fr-buy { grid-area: buy; }
+
+@media (min-width: 900px) {
+	.fr-product__layout {
+		grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+		grid-template-areas:
+			'gallery head'
+			'gallery buy';
+		/* Name/price row sized to its content. With both rows auto, a gallery
+		   taller than the right column had its surplus shared between them, and
+		   an empty band opened under the price (2026-09-25). */
+		grid-template-rows: auto 1fr;
+	}
+
+	/* Clears the header at full height (two rows on desktop since 2026-09-25;
+	   --fr-header-h is measured by app.js). */
+	.fr-buy {
+		position: sticky;
+		top: calc(var(--fr-header-h, 84px) + 1rem);
+	}
+}
+
+.fr-gallery__main {
+	margin-bottom: var(--fr-space-3);
+}
+
+.fr-gallery__thumbs {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+	gap: var(--fr-space-2);
+}
+
+.fr-gallery__thumb {
+	padding: 0;
+	border: 1px solid var(--fr-line);
+	background: var(--fr-card);
+	cursor: pointer;
+	transition: border-color var(--fr-fast) var(--fr-ease);
+}
+
+.fr-gallery__thumb:hover { border-color: var(--fr-line-strong); }
+
+.fr-gallery__thumb.is-active {
+	border-color: var(--fr-accent);
+	box-shadow: 0 0 0 1px var(--fr-accent);
+}
+
+.fr-buy__sku {
+	font-size: var(--fr-text-2xs);
+	font-weight: 500;
+	letter-spacing: var(--fr-tracking-wide);
+	text-transform: uppercase;
+	color: var(--fr-muted);
+	margin-bottom: var(--fr-space-3);
+}
+
+.fr-buy__title {
+	font-size: var(--fr-text-2xl);
+	margin-bottom: var(--fr-space-4);
+}
+
+.fr-buy__price {
+	font-size: var(--fr-text-xl);
+	font-weight: 600;
+	letter-spacing: var(--fr-tracking-snug);
+	margin-bottom: var(--fr-space-5);
+}
+
+.fr-buy__price del {
+	color: var(--fr-muted);
+	font-weight: 400;
+	margin-right: var(--fr-space-2);
+}
+
+.fr-buy__price ins {
+	text-decoration: none;
+	color: var(--fr-sale);
+}
+
+.fr-buy__stock--out {
+	display: inline-block;
+	padding: 0.3125rem 0.75rem;
+	border-radius: var(--fr-radius-full);
+	background: var(--fr-surface-deep);
+	color: var(--fr-ink-soft);
+	font-size: var(--fr-text-xs);
+	font-weight: 600;
+	margin-bottom: var(--fr-space-4);
+}
+
+.fr-buy__summary {
+	color: var(--fr-ink-soft);
+	margin-bottom: var(--fr-space-5);
+}
+
+/*
+ * Spec tables in short descriptions ("Label: value" rows). They used to be
+ * lines padded with runs of non-breaking spaces, which only lined up in the old
+ * theme's font; converted to tables on 2026-09-25 (107 products). One table per
+ * group (bed, side table, chest â¦), a little air between groups.
+ */
+table.fr-specs {
+	width: 100%;
+	margin: var(--fr-space-3) 0;
+	border-collapse: collapse;
+	font-size: var(--fr-text-sm);
+	line-height: 1.45;
+}
+
+table.fr-specs + table.fr-specs { margin-top: var(--fr-space-5); }
+
+table.fr-specs th,
+table.fr-specs td {
+	padding: 0.5rem 0;
+	border-bottom: 1px solid var(--fr-line);
+	text-align: left;
+	vertical-align: top;
+}
+
+table.fr-specs tr:first-child th,
+table.fr-specs tr:first-child td { border-top: 1px solid var(--fr-line); }
+
+table.fr-specs th {
+	width: 42%;
+	padding-right: var(--fr-space-4);
+	font-weight: 600;
+	color: var(--fr-ink);
+}
+
+table.fr-specs td { color: var(--fr-ink-soft); }
+
+/* Storefront's add-to-cart form */
+.fr-buy form.fr-product-cart {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--fr-space-3);
+	margin: 0;
+}
+
+.fr-buy .fr-quantity input[type='number'] {
+	width: 5.5rem;
+	padding: 0.8125rem 0.75rem;
+	text-align: center;
+	border: 1px solid var(--fr-line-strong);
+	border-radius: var(--fr-radius-full);
+	background: var(--fr-paper);
+}
+
+.fr-buy button[type='submit'],
+.fr-buy .fr-single-add-btn {
+	flex: 1 1 12rem;
+	padding: 0.9375rem 1.75rem;
+	border: 0;
+	border-radius: var(--fr-radius-full);
+	background: var(--fr-ink);
+	color: var(--fr-paper);
+	font-size: var(--fr-text-sm);
+	font-weight: 600;
+	letter-spacing: var(--fr-tracking-snug);
+	transition: background-color var(--fr-fast) var(--fr-ease);
+}
+
+.fr-buy button[type='submit']:hover,
+.fr-buy .fr-single-add-btn:hover {
+	background: var(--fr-accent-deep);
+}
+
+.fr-product__details {
+	margin-top: var(--fr-space-8);
+	padding-top: var(--fr-space-6);
+	border-top: 1px solid var(--fr-line);
+}
+
+.fr-prose {
+	max-width: 72ch;
+	color: var(--fr-ink-soft);
+}
+
+/*
+ * The product description runs the full container rather than the 72ch measure
+ * used for editorial pages.
+ *
+ * 72ch exists because a line much longer than that is hard to track back to the
+ * start of the next one. These descriptions are short specification paragraphs
+ * rather than prose to be read end to end, so the width buys scanability here
+ * where it would cost readability on a policy page.
+ */
+.fr-product__details .fr-prose,
+.fr-product__details .fr-prose p,
+.fr-product__details .fr-prose li {
+	max-width: none;
+}
+
+.fr-prose > * + * { margin-top: var(--fr-space-4); }
+
+/* ---------------------------------------------------------- editorial pages */
+
+/*
+ * About, Terms, Privacy and Refunds (page.php with .fr-shell; cart, checkout
+ * and account use .fr-shell--wide and are untouched). One centred reading
+ * column, title included: before 2026-11-16 the text kept its 72ch measure
+ * against the left edge while the title rule ran the full width, so the pages
+ * looked half empty.
+ */
+.fr-main.fr-shell > .fr-page {
+	max-width: 50rem;
+	margin-inline: auto;
+}
+
+.fr-page .fr-prose,
+.fr-page .fr-prose p { max-width: none; }
+
+/*
+ * Headings inside page content. The pages came from the old site with h4-h6
+ * used for size; content now uses h2 for sections and h3 below, and h4-h6
+ * share the h3 look in case one is picked in the editor.
+ */
+.fr-page .fr-prose h2 {
+	margin-top: var(--fr-space-7);
+	font-size: var(--fr-text-2xl);
+	color: var(--fr-ink);
+}
+
+.fr-page .fr-prose h3,
+.fr-page .fr-prose h4,
+.fr-page .fr-prose h5,
+.fr-page .fr-prose h6 {
+	margin-top: var(--fr-space-6);
+	font-size: var(--fr-text-lg);
+	font-weight: 600;
+	line-height: 1.3;
+	letter-spacing: var(--fr-tracking-snug);
+	color: var(--fr-ink);
+}
+
+.fr-page .fr-prose > :first-child { margin-top: 0; }
+
+.fr-page .fr-prose :is(h2, h3, h4, h5, h6) + * { margin-top: var(--fr-space-3); }
+
+.fr-page .fr-prose :is(ul, ol) { padding-left: 1.4em; }
+
+.fr-page .fr-prose li + li,
+.fr-page .fr-prose li > :is(ul, ol) { margin-top: var(--fr-space-2); }
+
+.fr-page .fr-prose li::marker { color: var(--fr-accent-deep); }
+
+.fr-page .fr-prose strong {
+	font-weight: 600;
+	color: var(--fr-ink);
+}
+
+.fr-page .fr-prose a { color: var(--fr-accent-deep); }
+
+/* Anchor targets (e.g. Terms #delivery from the product page) land below the sticky header. */
+.fr-page .fr-prose [id] { scroll-margin-top: calc(var(--fr-header-h, 84px) + 1rem); }
+
+/* Two-column table in the privacy policy (purpose / legal basis). */
+table.fr-legal {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: var(--fr-text-sm);
+	line-height: 1.5;
+}
+
+table.fr-legal th,
+table.fr-legal td {
+	padding: var(--fr-space-3) var(--fr-space-4) var(--fr-space-3) 0;
+	border-bottom: 1px solid var(--fr-line);
+	text-align: left;
+	vertical-align: top;
+}
+
+table.fr-legal th {
+	font-size: var(--fr-text-2xs);
+	font-weight: 600;
+	letter-spacing: var(--fr-tracking-wide);
+	text-transform: uppercase;
+	color: var(--fr-ink);
+	border-bottom-color: var(--fr-ink-soft);
+}
+
+table.fr-legal td:first-child {
+	width: 45%;
+	color: var(--fr-ink);
+}
+
+table.fr-legal td p + p { margin-top: var(--fr-space-2); }
+
+/* Phones: each row becomes a small card with the column name above each part. */
+@media (max-width: 639.98px) {
+	table.fr-legal thead { display: none; }
+
+	table.fr-legal,
+	table.fr-legal tbody,
+	table.fr-legal tr,
+	table.fr-legal td,
+	table.fr-legal td:first-child {
+		display: block;
+		width: auto;
+	}
+
+	table.fr-legal tr {
+		padding: var(--fr-space-3) 0;
+		border-bottom: 1px solid var(--fr-line);
+	}
+
+	table.fr-legal td {
+		padding: 0;
+		border: 0;
+	}
+
+	table.fr-legal td + td { margin-top: var(--fr-space-2); }
+
+	table.fr-legal td::before {
+		content: attr(data-label);
+		display: block;
+		margin-bottom: 0.125rem;
+		font-size: var(--fr-text-2xs);
+		font-weight: 600;
+		letter-spacing: var(--fr-tracking-wide);
+		text-transform: uppercase;
+		color: var(--fr-muted);
+	}
+}
+
+.related.products,
+.upsells.products {
+	margin-top: var(--fr-space-8);
+	padding-top: var(--fr-space-6);
+	border-top: 1px solid var(--fr-line);
+}
+
+.related.products > h2,
+.upsells.products > h2 {
+	font-size: var(--fr-text-2xl);
+	margin-bottom: var(--fr-space-6);
+}
+
+/* ------------------------------------------------------------ shop sidebar */
+
+/*
+ * Sidebar and results. The header above keeps the full width; only the results
+ * band is split, so the banner and category name are not squeezed by a column
+ * that has nothing to do with them.
+ */
+.fr-shop {
+	display: grid;
+	gap: clamp(1.5rem, 3vw, 3rem);
+	grid-template-columns: 1fr;
+	align-items: start;
+}
+
+@media (min-width: 1000px) {
+	.fr-shop {
+		grid-template-columns: 288px minmax(0, 1fr);
+	}
+}
+
+/*
+ * The sidebar has two lives from one set of markup: a column beside the grid,
+ * and â on a narrow screen with script running â a drawer off the right edge.
+ *
+ * As a column the wrapper is transparent; it is the grid item, and the scrim
+ * and the panel heading are simply not rendered. Everything that turns it into
+ * a drawer is confined to the .fr-js narrow block below, so a page without
+ * script keeps the column at every width rather than hiding the filters behind
+ * a button that cannot open.
+ */
+.fr-filterwrap__scrim,
+.fr-filters__head {
+	display: none;
+}
+
+@media (max-width: 999.98px) {
+	.fr-js .fr-filterwrap {
+		position: fixed;
+		inset: 0;
+		z-index: 100;
+		visibility: hidden;
+		/* Held open through the slide-out, then taken out of the tree. */
+		transition: visibility 0s linear var(--fr-med);
+	}
+
+	.fr-js .fr-filterwrap[data-open='true'] {
+		visibility: visible;
+		transition: visibility 0s;
+	}
+
+	.fr-js .fr-filterwrap__scrim {
+		display: block;
+		position: absolute;
+		inset: 0;
+		background: rgb(22 36 30 / 0.42);
+		opacity: 0;
+		transition: opacity var(--fr-med) var(--fr-ease);
+	}
+
+	.fr-js .fr-filterwrap[data-open='true'] .fr-filterwrap__scrim { opacity: 1; }
+
+	/* Geometry copied from the cart drawer on purpose: three panels come off
+	   the same edge, and they should read as one behaviour, not three. */
+	.fr-js .fr-filterwrap .fr-filters {
+		position: absolute;
+		inset-block: 0;
+		inset-inline-end: 0;
+		width: min(80%, 460px);
+		display: flex;
+		flex-direction: column;
+		gap: 0;
+		background: var(--fr-paper);
+		box-shadow: -24px 0 60px rgb(0 0 0 / 0.16);
+		transform: translateX(100%);
+		transition: transform var(--fr-med) var(--fr-ease-quart);
+	}
+
+	.fr-js .fr-filterwrap[data-open='true'] .fr-filters { transform: translateX(0); }
+
+	.fr-js .fr-filters__head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--fr-space-4);
+		padding: var(--fr-space-5);
+		border-bottom: 1px solid var(--fr-line);
+	}
+
+	.fr-js .fr-filters__heading {
+		font-size: var(--fr-text-lg);
+		font-weight: 700;
+		letter-spacing: var(--fr-tracking-snug);
+	}
+
+	/*
+	 * The one scroller that belongs. A drawer is a viewport-sized surface, so
+	 * the scrolling has nowhere else to go â unlike the column, where an inner
+	 * scrollbar was simply the page's own job taken away from it.
+	 */
+	.fr-js .fr-filters__scroll {
+		flex: 1;
+		min-height: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		display: grid;
+		gap: var(--fr-space-4);
+		align-content: start;
+		padding: var(--fr-space-5);
+	}
+
+	/* Panels within a panel would be a box in a box. */
+	.fr-js .fr-filterwrap .fr-filters__form,
+	.fr-js .fr-filterwrap .fr-filters__scroll > nav {
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+		background: none;
+	}
+
+	.fr-js .fr-filters__scroll > nav {
+		padding-top: var(--fr-space-5);
+		border-top: 1px solid var(--fr-line);
+	}
+}
+
+/*
+ * Not sticky, and with no scroll area of its own.
+ *
+ * A pinned column has to be told what to do when it outgrows the viewport, and
+ * every answer is worse than the problem: capping it adds a second scrollbar
+ * inside the page, and leaving it uncapped strands the end of the list off
+ * screen. Scrolling with the page needs none of that â the list is finite, it
+ * ends, and the categories are in the header menu anyway.
+ */
+/*
+ * The grid sits on the scroll wrapper rather than on .fr-filters, because that
+ * wrapper is the groups' parent in both layouts â as a drawer, .fr-filters is
+ * only the sliding shell that holds a heading and this.
+ */
+.fr-filters__scroll {
+	display: grid;
+	gap: var(--fr-space-4);
+	align-content: start;
+}
+
+/*
+ * Panels, matching the product cards and the policy row: white on the stone
+ * ground with a hairline and the same radius, so the column reads as part of
+ * the same set of surfaces rather than loose text beside the grid.
+ */
+.fr-filters__form,
+.fr-filters__scroll > nav {
+	padding: var(--fr-space-5);
+	border: 1px solid var(--fr-line);
+	border-radius: var(--fr-radius-lg);
+	background: var(--fr-card);
+}
+
+.fr-filters__group + .fr-filters__group {
+	margin-top: var(--fr-space-5);
+	padding-top: var(--fr-space-5);
+	border-top: 1px solid var(--fr-line);
+}
+
+.fr-filters__title {
+	font-size: var(--fr-text-2xs);
+	font-weight: 600;
+	letter-spacing: var(--fr-tracking-wider);
+	text-transform: uppercase;
+	color: var(--fr-muted);
+	margin-bottom: var(--fr-space-3);
+}
+
+/* Search */
+
+.fr-filters__search {
+	position: relative;
+	display: flex;
+	align-items: center;
+}
+
+.fr-filters__search input {
+	width: 100%;
+	height: 44px;
+	padding: 0 42px 0 var(--fr-space-4);
+	border: 1px solid var(--fr-line-strong);
+	border-radius: var(--fr-radius-full);
+	/* Paper, not card: the panel behind these is already white, so a white
+	   field would read as a gap rather than something to type into. */
+	background: var(--fr-paper);
+	font-size: var(--fr-text-sm);
+	color: var(--fr-ink);
+}
+
+.fr-filters__search input:focus {
+	outline: none;
+	border-color: var(--fr-accent);
+}
+
+.fr-filters__go {
+	position: absolute;
+	right: 4px;
+	display: grid;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--fr-radius-full);
+	background: none;
+	color: var(--fr-muted);
+	cursor: pointer;
+	transition: color var(--fr-fast) var(--fr-ease);
+}
+
+.fr-filters__go:hover { color: var(--fr-accent-deep); }
+.fr-filters__go svg { width: 17px; height: 17px; }
+
+/* Price */
+
+.fr-filters__price {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+	align-items: center;
+	gap: var(--fr-space-2);
+}
+
+.fr-filters__price input {
+	width: 100%;
+	height: 42px;
+	padding: 0 0.625rem;
+	border: 1px solid var(--fr-line-strong);
+	border-radius: var(--fr-radius);
+	background: var(--fr-paper);
+	font-size: var(--fr-text-sm);
+	text-align: center;
+	color: var(--fr-ink);
+	-moz-appearance: textfield;
+	appearance: textfield;
+}
+
+.fr-filters__price input::-webkit-outer-spin-button,
+.fr-filters__price input::-webkit-inner-spin-button {
+	-webkit-appearance: none;
+	margin: 0;
+}
+
+.fr-filters__price input:focus {
+	outline: none;
+	border-color: var(--fr-accent);
+}
+
+.fr-filters__dash { color: var(--fr-muted); }
+
+.fr-filters__hint {
+	font-size: var(--fr-text-2xs);
+	color: var(--fr-muted);
+	margin: var(--fr-space-2) 0 var(--fr-space-3);
+}
+
+.fr-filters__hint .fr-price-amount { font-weight: 600; }
+
+.fr-filters__apply { height: 42px; }
+
+/*
+ * Clear filters: a full-width outlined pill under Apply (user request â as a
+ * small text link it was easy to miss). Same height and shape as Apply, outlined
+ * in bronze so the two read as the main action and its undo.
+ */
+.fr-filters__clear {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--fr-space-2);
+	width: 100%;
+	height: 42px;
+	margin-top: var(--fr-space-3);
+	border: 1px solid var(--fr-accent-deep);
+	border-radius: var(--fr-radius-full);
+	background: var(--fr-card);
+	color: var(--fr-accent-deep);
+	font-size: var(--fr-text-sm);
+	font-weight: 600;
+	text-decoration: none;
+	transition:
+		background-color var(--fr-fast) var(--fr-ease),
+		color var(--fr-fast) var(--fr-ease);
+}
+
+.fr-filters__clear svg {
+	width: 14px;
+	height: 14px;
+	flex: none;
+}
+
+.fr-filters__clear:hover,
+.fr-filters__clear:focus-visible {
+	background: var(--fr-accent-deep);
+	color: var(--fr-paper);
+}
+
+/* Categories */
+
+ul.fr-filters__cats,
+ul.fr-filters__subcats {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.fr-filters__cat {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--fr-space-2);
+	padding: 0.45rem 0;
+	font-size: var(--fr-text-sm);
+	color: var(--fr-ink-soft);
+	text-decoration: none;
+	transition: color var(--fr-fast) var(--fr-ease);
+}
+
+.fr-filters__cat:hover { color: var(--fr-accent-deep); }
+
+.fr-filters__cat.is-current,
+.fr-filters__cat.is-open {
+	color: var(--fr-ink);
+	font-weight: 600;
+}
+
+/* The open branch is marked with a rule rather than a colour alone, so the
+   current position survives being read at a glance. */
+.fr-filters__cat.is-current {
+	position: relative;
+	padding-left: var(--fr-space-3);
+}
+
+.fr-filters__cat.is-current::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	top: 0.7rem;
+	bottom: 0.7rem;
+	width: 2px;
+	border-radius: 2px;
+	background: var(--fr-accent);
+}
+
+.fr-filters__n {
+	flex: none;
+	font-size: var(--fr-text-2xs);
+	font-variant-numeric: tabular-nums;
+	color: var(--fr-muted);
+}
+
+ul.fr-filters__subcats {
+	margin: 0 0 var(--fr-space-2) var(--fr-space-3);
+	padding-left: var(--fr-space-3);
+	border-left: 1px solid var(--fr-line);
+}
+
+.fr-filters__cat--child {
+	padding-block: 0.35rem;
+	font-size: var(--fr-text-xs);
+}
+
+.fr-filters__cat--child.is-current { padding-left: var(--fr-space-3); }
+
+/* ------------------------------------------------------------- toolbar */
+
+/*
+ * Grid density switcher.
+ *
+ * Two links, not a script toggle. Each width is a real URL, so a page arrives
+ * already drawn the way it was asked for rather than rendering at four and
+ * snapping to three once a script has run.
+ */
+.fr-shop__results--cols-3 { --fr-cols: 3; }
+.fr-shop__results--cols-4 { --fr-cols: 4; }
+
+.fr-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--fr-space-2) var(--fr-space-4);
+	margin-bottom: var(--fr-space-4);
+	padding-bottom: var(--fr-space-3);
+	border-bottom: 1px solid var(--fr-line);
+}
+
+/*
+ * Where you are in the set.
+ *
+ * The heading above already gives the total, so the range is what earns the
+ * space â it is the one thing not knowable from anywhere else on the page, and
+ * it is what makes the pagination at the foot of the grid mean anything.
+ */
+.fr-toolbar__count {
+	margin: 0;
+	color: var(--fr-ink-soft);
+	font-size: 0.875rem;
+	line-height: 1.4;
+}
+
+.fr-toolbar__count strong {
+	color: var(--fr-ink);
+	font-weight: 600;
+}
+
+/* Active filters said back in words, so a narrowed set never looks like a short one. */
+.fr-toolbar__crit {
+	color: var(--fr-ink-soft);
+}
+
+.fr-toolbar__crit::before {
+	content: "Â·";
+	margin-inline-end: 0.4em;
+	color: var(--fr-line-strong, var(--fr-line));
+}
+
+.fr-toolbar__crit .fr-price-amount {
+	color: var(--fr-ink);
+	font-weight: 600;
+}
+
+/*
+ * The switcher alone waits for the wide layout. Below it the grid is already
+ * three or two, so both options render identically â a control that does
+ * nothing is worse than no control. The count stays either way.
+ */
+.fr-toolbar__cols {
+	display: none;
+	align-items: center;
+	gap: var(--fr-space-2);
+}
+
+@media (min-width: 1100px) {
+	.fr-toolbar__cols { display: flex; }
+}
+
+/*
+ * Filters button â the narrow-layout counterpart to the switcher, in the same
+ * corner. Hidden without script, where the sidebar is still a column and this
+ * would open nothing, and hidden once the column appears beside the grid.
+ */
+.fr-toolbar__filters { display: none; }
+
+.fr-js .fr-toolbar__filters {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--fr-space-2);
+	min-height: 38px;
+	padding: 0 var(--fr-space-4);
+	border: 1px solid var(--fr-line);
+	border-radius: 999px;
+	background: var(--fr-card);
+	color: var(--fr-ink);
+	font-size: 0.875rem;
+	font-weight: 600;
+	letter-spacing: 0.01em;
+	transition: border-color var(--fr-fast) var(--fr-ease),
+		background-color var(--fr-fast) var(--fr-ease),
+		color var(--fr-fast) var(--fr-ease);
+}
+
+@media (min-width: 1000px) {
+	.fr-js .fr-toolbar__filters { display: none; }
+}
+
+.fr-toolbar__filters svg {
+	width: 18px;
+	height: 18px;
+}
+
+.fr-toolbar__filters:hover,
+.fr-toolbar__filters:focus-visible,
+.fr-toolbar__filters[aria-expanded='true'] {
+	border-color: var(--fr-ink);
+	background: var(--fr-ink);
+	color: var(--fr-paper);
+}
+
+/* Something is filtered. Behind a drawer there is no other sign of it. */
+.fr-toolbar__dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--fr-accent);
+}
+
+.fr-toolbar__filters:hover .fr-toolbar__dot,
+.fr-toolbar__filters:focus-visible .fr-toolbar__dot,
+.fr-toolbar__filters[aria-expanded='true'] .fr-toolbar__dot {
+	background: var(--fr-paper);
+}
+
+/*
+ * Sort order: a pill matching the Filters button. Pushed to the right with the
+ * other controls; on phones it sits beside Filters on the line under the count.
+ */
+.fr-toolbar__sort {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--fr-space-2);
+	margin: 0 0 0 auto;
+}
+
+.fr-toolbar__select {
+	position: relative;
+	display: inline-flex;
+}
+
+/* Written with `.fr-toolbar`: the general field rule `.fr-main select` is the
+   same weight (0,1,1) and later in the file, and was winning (10px corners,
+   12px padding, and the arrow over the text). */
+.fr-toolbar .fr-toolbar__select select {
+	-webkit-appearance: none;
+	appearance: none;
+	height: 38px;
+	min-height: 38px;
+	padding: 0 2.25rem 0 var(--fr-space-4);
+	line-height: 1;
+	border: 1px solid var(--fr-line);
+	border-radius: 999px;
+	background: var(--fr-card);
+	color: var(--fr-ink);
+	font: inherit;
+	font-size: 0.875rem;
+	font-weight: 600;
+	letter-spacing: 0.01em;
+	cursor: pointer;
+	transition: border-color var(--fr-fast) var(--fr-ease);
+}
+
+.fr-toolbar .fr-toolbar__select select:hover,
+.fr-toolbar .fr-toolbar__select select:focus-visible { border-color: var(--fr-ink); }
+
+.fr-toolbar__select svg {
+	position: absolute;
+	right: 0.85rem;
+	top: 50%;
+	width: 14px;
+	height: 14px;
+	translate: 0 -50%;
+	color: var(--fr-ink-soft);
+	pointer-events: none;
+}
+
+/* Only needed without script; with it, choosing an option loads the page. */
+.fr-toolbar__sort-go {
+	min-height: 38px;
+	padding: 0 var(--fr-space-4);
+	border: 1px solid var(--fr-ink);
+	border-radius: 999px;
+	background: var(--fr-ink);
+	color: var(--fr-paper);
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+.fr-js .fr-toolbar__sort-go { display: none; }
+
+/* Phones: the count takes its own line; sort and Filters share the next. */
+@media (max-width: 599.98px) {
+	.fr-toolbar__count { flex-basis: 100%; }
+	.fr-toolbar__sort { margin-left: 0; }
+}
+
+.fr-toolbar__label {
+	margin-inline-end: var(--fr-space-1);
+	color: var(--fr-ink-soft);
+	font-size: 0.8125rem;
+	letter-spacing: 0.02em;
+}
+
+.fr-toolbar__col {
+	display: grid;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	border: 1px solid var(--fr-line);
+	border-radius: var(--fr-radius-sm);
+	background: var(--fr-card);
+	color: var(--fr-ink-soft);
+	transition: color var(--fr-fast) var(--fr-ease),
+		border-color var(--fr-fast) var(--fr-ease),
+		background-color var(--fr-fast) var(--fr-ease);
+}
+
+.fr-toolbar__col svg {
+	width: 16px;
+	height: 16px;
+}
+
+.fr-toolbar__col:hover,
+.fr-toolbar__col:focus-visible {
+	border-color: var(--fr-ink);
+	color: var(--fr-ink);
+}
+
+/*
+ * The chosen width is filled rather than merely outlined. Two bar glyphs that
+ * differ only in bar count are hard to tell apart at 16px, so the state is
+ * carried by the button, not by the icon inside it.
+ */
+.fr-toolbar__col.is-current {
+	border-color: var(--fr-ink);
+	background: var(--fr-ink);
+	color: var(--fr-paper);
+}
+
+/* --------------------------------------------------------- promotion band */
+
+/*
+ * A promotional image sitting inside the product grid.
+ *
+ * A grid item spanning every column, not a section between two grids: one grid
+ * keeps the products above and below it in a single alignment, and the band
+ * picks up the gutters rather than having to be measured against them.
+ */
+.fr-promo {
+	grid-column: 1 / -1;
+	list-style: none;
+	/* A little more air than the grid gap, so it reads as a break in the run
+	   of products rather than as another, wider row of them. */
+	margin-block: var(--fr-space-2);
+}
+
+/*
+ * Dense packing, so the band always sits under a complete row.
+ *
+ * Its position is counted in rows at the width chosen for the desktop grid, so
+ * it falls on a row boundary there â but the phone lays the same products out
+ * two across, where that count can land mid-row. A full-width item cannot share
+ * a row, so it dropped to the next one and left an empty cell beside the last
+ * product above it, which then offset everything below and stranded a single
+ * product at the foot of the page.
+ *
+ * Dense lets the next product backfill that cell instead. One product moves up
+ * a place; in exchange the band spans a row that is actually full, and the run
+ * below it stays aligned to the end. On the desktop grid the count already
+ * divides evenly, no cell is ever left open, and dense changes nothing.
+ */
+.fr-shop__results ul.fr-products-grid {
+	grid-auto-flow: row dense;
+}
+
+.fr-promo__inner {
+	display: block;
+	overflow: hidden;
+	border-radius: var(--fr-radius-lg);
+	background: var(--fr-card);
+}
+
+.fr-promo picture,
+.fr-promo__media {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+/*
+ * Linked bands get a hover, but not a zoom: the wording is inside the artwork,
+ * and scaling it under a fixed frame slides the text around behind the crop.
+ * The shadow lifts the whole band instead, leaving the image where it is.
+ */
+.fr-promo--link .fr-promo__inner {
+	transition: box-shadow var(--fr-med) var(--fr-ease),
+		transform var(--fr-med) var(--fr-ease);
+}
+
+.fr-promo--link .fr-promo__inner:hover,
+.fr-promo--link .fr-promo__inner:focus-visible {
+	transform: translateY(-2px);
+	box-shadow: 0 18px 40px rgb(0 0 0 / 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.fr-promo--link .fr-promo__inner:hover,
+	.fr-promo--link .fr-promo__inner:focus-visible {
+		transform: none;
+	}
+}
+
+/* ------------------------------------------------------------- pagination */
+
+/*
+ * Storefront styles its pager with selectors like
+ *
+ *   .fr-store nav.fr-pagination-wrap ul li a          (0,2,4)
+ *   .fr-store nav.fr-pagination-wrap ul li span.current (0,3,4)
+ *
+ * which outrank anything written as `.fr-pagination-wrap a`. The theme's
+ * previous rules here lost every declaration that mattered: the pills stayed
+ * `display: block` with a 1em min-width, so they rendered as tall ovals rather
+ * than circles, and the current page kept Storefront's lavender â including
+ * its low-contrast purple numeral.
+ *
+ * So the overrides below mirror Storefront's own selector shape rather than
+ * trying to outgun it. Equal specificity, and app.css is enqueued with
+ * fr-store-general as a dependency, so it loads second and wins the tie.
+ * Ordinary WordPress pagination is handled by the plainer selectors, which
+ * nothing competes with.
+ */
+
+.fr-pagination-wrap,
+.fr-main .navigation.pagination {
+	margin-top: var(--fr-space-8);
+}
+
+/* Base â also covers non-Storefront archives, where nothing outranks it. */
+.fr-pagination-wrap ul,
+.pagination .nav-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--fr-space-2);
+	justify-content: center;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.fr-pagination-wrap ul li,
+.pagination .nav-links li {
+	border: 0;
+	margin: 0;
+	padding: 0;
+}
+
+.fr-pagination-wrap a,
+.fr-pagination-wrap span,
+.pagination .page-numbers {
+	display: grid;
+	place-items: center;
+	min-width: 42px;
+	height: 42px;
+	padding-inline: 0.75rem;
+	border: 1px solid var(--fr-line);
+	border-radius: var(--fr-radius-full);
+	background: var(--fr-paper);
+	font-size: var(--fr-text-sm);
+	font-weight: 500;
+	line-height: 1;
+	color: var(--fr-ink);
+	text-decoration: none;
+	transition:
+		background-color var(--fr-fast) var(--fr-ease),
+		border-color var(--fr-fast) var(--fr-ease),
+		color var(--fr-fast) var(--fr-ease);
+}
+
+/* The Storefront-shaped overrides. Selector shape matched on purpose. */
+.fr-store nav.fr-pagination-wrap ul {
+	display: flex;
+	border: 0;
+	margin: 0;
+	white-space: normal;
+}
+
+.fr-store nav.fr-pagination-wrap ul li {
+	float: none;
+	display: block;
+	/* Storefront clips each item; a rounded pill inside a clipped box loses
+	   its corners. */
+	overflow: visible;
+	border-right: 0;
+}
+
+.fr-store nav.fr-pagination-wrap ul li a,
+.fr-store nav.fr-pagination-wrap ul li span {
+	display: grid;
+	place-items: center;
+	min-width: 42px;
+	height: 42px;
+	padding: 0 0.75rem;
+	font-size: var(--fr-text-sm);
+	font-weight: 500;
+	line-height: 1;
+}
+
+/*
+ * Storefront paints hover, focus and current with the same lavender, so all
+ * three have to be answered â otherwise hovering any number turns it the colour
+ * that is supposed to mean "you are here".
+ */
+.fr-store nav.fr-pagination-wrap ul li a:hover,
+.fr-store nav.fr-pagination-wrap ul li a:focus,
+.pagination .page-numbers:not(.current):not(.dots):hover {
+	background: var(--fr-surface-deep);
+	border-color: var(--fr-line-strong);
+	color: var(--fr-ink);
+}
+
+.fr-store nav.fr-pagination-wrap ul li span.current,
+.pagination .page-numbers.current {
+	background: var(--fr-ink);
+	border-color: var(--fr-ink);
+	color: var(--fr-paper);
+}
+
+/* The ellipsis is a gap in the sequence, not a destination â so it is not
+   dressed as something clickable. */
+.fr-store nav.fr-pagination-wrap ul li span.dots,
+.pagination .page-numbers.dots {
+	background: none;
+	border-color: transparent;
+	color: var(--fr-muted);
+	min-width: 1.5rem;
+	padding-inline: 0;
+}
+
+/* ------------------------------------------------------------ cart drawer */
+
+.fr-drawer[hidden] { display: none; }
+
+.fr-drawer {
+	position: fixed;
+	inset: 0;
+	z-index: 100;
+}
+
+.fr-drawer__scrim {
+	position: absolute;
+	inset: 0;
+	background: rgb(22 36 30 / 0.42);
+	opacity: 0;
+	transition: opacity var(--fr-med) var(--fr-ease);
+}
+
+.fr-drawer[data-open='true'] .fr-drawer__scrim { opacity: 1; }
+
+.fr-drawer__panel {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-end: 0;
+	/* Matches the menu panel: a strip of page stays visible, and its scrim is
+	   already wired to close on tap. */
+	width: min(80%, 460px);
+	display: flex;
+	flex-direction: column;
+	background: var(--fr-paper);
+	box-shadow: -24px 0 60px rgb(0 0 0 / 0.16);
+	transform: translateX(100%);
+	transition: transform var(--fr-med) var(--fr-ease-quart);
+}
+
+.fr-drawer[data-open='true'] .fr-drawer__panel { transform: translateX(0); }
+
+.fr-drawer__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--fr-space-4);
+	padding: var(--fr-space-5);
+	border-bottom: 1px solid var(--fr-line);
+}
+
+.fr-drawer__title {
+	font-size: var(--fr-text-lg);
+	font-weight: 700;
+	letter-spacing: var(--fr-tracking-snug);
+}
+
+.fr-drawer__body {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	overflow-y: auto;
+}
+
+/* Mini cart */
+
+/*
+ * Selector is `ul.fr-minicart`, not `.fr-minicart`. The reset near the top of
+ * this file uses `ul[class]`, which carries the same weight as a class â so a
+ * bare `.fr-minicart` loses the padding fight to the theme's own reset.
+ */
+ul.fr-minicart {
+	flex: 1;
+	list-style: none;
+	margin: 0;
+	padding: var(--fr-space-5);
+	display: grid;
+	gap: var(--fr-space-5);
+	align-content: start;
+}
+
+.fr-minicart__item {
+	position: relative;
+	display: grid;
+	grid-template-columns: 76px minmax(0, 1fr);
+	gap: var(--fr-space-4);
+	align-items: start;
+	padding-bottom: var(--fr-space-5);
+	border-bottom: 1px solid var(--fr-line);
+}
+
+.fr-minicart__item:last-child {
+	border-bottom: 0;
+	padding-bottom: 0;
+}
+
+.fr-minicart__media {
+	border: 1px solid var(--fr-line);
+	border-radius: var(--fr-radius);
+}
+
+.fr-minicart__info {
+	display: grid;
+	gap: var(--fr-space-3);
+	min-width: 0;
+	/* Leave room for the remove button, which sits top-right of the row. */
+	padding-right: var(--fr-space-6);
+}
+
+.fr-minicart__name {
+	font-size: var(--fr-text-sm);
+	font-weight: 500;
+	line-height: 1.35;
+	text-decoration: none;
+	color: var(--fr-ink);
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.fr-minicart__line {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--fr-space-3);
+}
+
+.fr-minicart__qty {
+	font-size: var(--fr-text-2xs);
+	letter-spacing: var(--fr-tracking-wide);
+	text-transform: uppercase;
+	color: var(--fr-muted);
+}
+
+.fr-minicart__price {
+	font-size: var(--fr-text-sm);
+	font-weight: 600;
+}
+
+.fr-minicart__remove {
+	position: absolute;
+	top: 0;
+	right: 0;
+	display: grid;
+	place-items: center;
+	width: 26px;
+	aspect-ratio: 1;
+	border-radius: var(--fr-radius-full);
+	background: var(--fr-surface-deep);
+	color: var(--fr-muted);
+	font-size: 1rem;
+	line-height: 1;
+	text-decoration: none;
+	transition:
+		background-color var(--fr-fast) var(--fr-ease),
+		color var(--fr-fast) var(--fr-ease);
+}
+
+.fr-minicart__remove:hover {
+	background: var(--fr-sale);
+	color: oklch(0.99 0 0);
+}
+
+.fr-minicart__foot {
+	position: sticky;
+	bottom: 0;
+	padding: var(--fr-space-5);
+	background: var(--fr-surface);
+	border-top: 1px solid var(--fr-line);
+	display: grid;
+	gap: var(--fr-space-4);
+}
+
+.fr-minicart__total {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--fr-space-4);
+	font-size: var(--fr-text-lg);
+}
+
+.fr-minicart__total strong {
+	font-weight: 700;
+	letter-spacing: var(--fr-tracking-snug);
+}
+
+.fr-minicart__note {
+	font-size: var(--fr-text-xs);
+	color: var(--fr-muted);
+	margin: 0;
+}
+
+.fr-minicart__actions {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: var(--fr-space-3);
+}
+
+.fr-minicart__empty {
+	flex: 1;
+	display: grid;
+	place-content: center;
+	justify-items: center;
+	gap: var(--fr-space-4);
+	padding: var(--fr-space-7) var(--fr-space-5);
+	text-align: center;
+	color: var(--fr-muted);
+}
+
+body.fr-drawer-open {
+	overflow: hidden;
+}
+
+/*
+ * The filter drawer's lock, held only while it is actually a drawer.
+ *
+ * Scoped to the width rather than left to the script: if the window is widened
+ * past the breakpoint with the panel open, the panel becomes a column again by
+ * CSS alone, and a lock that waited for a resize listener would strand the page
+ * unscrollable with nothing on screen to explain why.
+ */
+@media (max-width: 999.98px) {
+	body.fr-filters-open {
+		overflow: hidden;
+	}
+}
+
+/* ------------------------------------------------------- forms & notices */
+
+.fr-main input[type='text'],
+.fr-main input[type='email'],
+.fr-main input[type='tel'],
+.fr-main input[type='password'],
+.fr-main input[type='number'],
+.fr-main input[type='search'],
+.fr-main textarea,
+.fr-main select {
+	width: 100%;
+	padding: 0.75rem 1rem;
+	background: var(--fr-paper);
+	border: 1px solid var(--fr-line-strong);
+	border-radius: var(--fr-radius);
+	font-size: var(--fr-text-sm);
+	transition: border-color var(--fr-fast) var(--fr-ease);
+}
+
+.fr-main input:focus,
+.fr-main textarea:focus,
+.fr-main select:focus {
+	border-color: var(--fr-accent);
+}
+
+.fr-main textarea { min-height: 7rem; resize: vertical; }
+
+.fr-field-row {
+	display: grid;
+	gap: var(--fr-space-2);
+	margin-bottom: var(--fr-space-4);
+}
+
+.fr-field-row label {
+	font-size: var(--fr-text-xs);
+	font-weight: 600;
+	letter-spacing: var(--fr-tracking-wide);
+	text-transform: uppercase;
+	color: var(--fr-muted);
+}
+
+.required { color: var(--fr-sale); text-decoration: none; }
+
+.fr-msg,
+.fr-info,
+.fr-error {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--fr-space-4);
+	padding: var(--fr-space-4) var(--fr-space-5);
+	margin-bottom: var(--fr-space-5);
+	border: 1px solid var(--fr-line);
+	border-radius: var(--fr-radius);
+	background: var(--fr-surface);
+	font-size: var(--fr-text-sm);
+	list-style: none;
+}
+
+.fr-msg { background: var(--fr-accent-tint); border-color: var(--fr-accent); }
+.fr-error { background: color-mix(in oklch, var(--fr-sale) 8%, var(--fr-paper)); border-color: var(--fr-sale); }
+
+.fr-msg .fr-btn-base,
+.fr-info .fr-btn-base,
+.fr-error .fr-btn-base {
+	margin-left: auto;
+}
+
+/* ------------------------------------------------------------------- cart */
+
+.fr-cart-form { margin-bottom: var(--fr-space-7); }
+
+.fr-table {
+	width: 100%;
+	border-collapse: collapse;
+	border: 0;
+	table-layout: auto;
+}
+
+.fr-table th {
+	padding: var(--fr-space-3);
+	border-bottom: 1px solid var(--fr-line-strong);
+	font-size: var(--fr-text-2xs);
+	font-weight: 600;
+	letter-spacing: var(--fr-tracking-wide);
+	text-transform: uppercase;
+	color: var(--fr-muted);
+	text-align: left;
+}
+
+.fr-table td {
+	padding: var(--fr-space-4) var(--fr-space-3);
+	border-bottom: 1px solid var(--fr-line);
+	vertical-align: middle;
+}
+
+/* Column sizing: the product name takes the slack, everything else is snug. */
+.fr-table th.fr-col-remove,
+.fr-table td.fr-col-remove { width: 3rem; padding-left: 0; }
+
+.fr-table th.fr-col-thumb,
+.fr-table td.fr-col-thumb { width: 100px; }
+
+.fr-table th.fr-col-price,
+.fr-table td.fr-col-price,
+.fr-table th.fr-col-subtotal,
+.fr-table td.fr-col-subtotal { text-align: right; white-space: nowrap; }
+
+.fr-table th.fr-col-qty,
+.fr-table td.fr-col-qty { width: 7rem; }
+
+.fr-table td.fr-col-subtotal { font-weight: 600; }
+
+.fr-table .fr-col-thumb img {
+	width: 84px;
+	height: 84px;
+	aspect-ratio: 1;
+	object-fit: cover;
+	object-position: center;
+	background: var(--fr-card);
+	border: 1px solid var(--fr-line);
+	border-radius: var(--fr-radius-sm);
+}
+
+.fr-table .fr-col-name a {
+	text-decoration: none;
+	font-weight: 500;
+	line-height: 1.35;
+}
+
+.fr-table .fr-col-name a:hover { color: var(--fr-accent-deep); }
+
+.fr-table .fr-col-remove a,
+.fr-table .fr-col-remove .remove {
+	display: grid;
+	place-items: center;
+	width: 26px;
+	height: 26px;
+	border-radius: var(--fr-radius-full);
+	background: var(--fr-surface-deep);
+	color: var(--fr-muted);
+	font-size: 1rem;
+	line-height: 1;
+	text-decoration: none;
+	transition:
+		background-color var(--fr-fast) var(--fr-ease),
+		color var(--fr-fast) var(--fr-ease);
+}
+
+.fr-table .fr-col-remove a:hover {
+	background: var(--fr-sale);
+	color: oklch(0.99 0 0);
+}
+
+.fr-table .fr-quantity { display: inline-flex; }
+
+.fr-table .fr-quantity input {
+	width: 5rem;
+	text-align: center;
+	padding: 0.5rem;
+}
+
+/* The Update cart row. */
+.fr-table td.actions {
+	padding: var(--fr-space-5) 0 0;
+	border-bottom: 0;
+	text-align: right;
+}
+
+.fr-table td.actions .fr-btn-base[name='update_cart'][disabled] {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+/*
+ * Narrow screens: the six-column table becomes one card per item.
+ * Storefront puts the column name in data-title on each cell, so those become
+ * the labels. This replaces the fr-store-smallscreen stylesheet, which the
+ * theme dequeues because it also carries a conflicting layout system.
+ */
+@media (max-width: 760px) {
+	.fr-table.fr-cart-table thead { display: none; }
+
+	.fr-table.fr-cart-table,
+	.fr-table.fr-cart-table tbody { display: block; width: 100%; }
+
+	/*
+	 * First column is the stepper's width (122px), not the thumbnail's old
+	 * 84px: the stepper sits under the photo, and at 84px it spilled 38px into
+	 * the subtotal beside it. The photo is sized to match, so the two line up.
+	 */
+	.fr-table.fr-cart-table tr.cart_item {
+		position: relative;
+		display: grid;
+		grid-template-columns: 122px minmax(0, 1fr);
+		grid-template-areas:
+			'thumb name'
+			'thumb price'
+			'qty   subtotal';
+		gap: var(--fr-space-2) var(--fr-space-4);
+		align-items: center;
+		padding: var(--fr-space-4) 0;
+		border-bottom: 1px solid var(--fr-line);
+	}
+
+	.fr-table.fr-cart-table tr.cart_item td {
+		display: block;
+		width: auto;
+		padding: 0;
+		border: 0;
+		text-align: left;
+	}
+
+	.fr-table.fr-cart-table td.fr-col-thumb { grid-area: thumb; }
+	.fr-table.fr-cart-table td.fr-col-name      { grid-area: name; }
+	.fr-table.fr-cart-table td.fr-col-price     { grid-area: price; }
+	.fr-table.fr-cart-table td.fr-col-qty  { grid-area: qty; }
+	.fr-table.fr-cart-table td.fr-col-subtotal  { grid-area: subtotal; }
+
+	/*
+	 * Written with `tr.cart_item`: the reset above (padding 0, text-align left)
+	 * is (0,3,2) and silently beat these at (0,3,1) â so the name ran under the
+	 * remove button and the subtotal sat left instead of right.
+	 */
+	.fr-table.fr-cart-table tr.cart_item td.fr-col-name     { padding-right: 2.5rem; }
+	.fr-table.fr-cart-table tr.cart_item td.fr-col-subtotal { text-align: right; }
+
+	/* Remove button floats to the top-right of the card. */
+	.fr-table.fr-cart-table td.fr-col-remove {
+		position: absolute;
+		top: var(--fr-space-4);
+		right: 0;
+		width: auto;
+	}
+
+	/* Show the column name as a small label above the value. */
+	.fr-table.fr-cart-table td.fr-col-price::before,
+	.fr-table.fr-cart-table td.fr-col-subtotal::before {
+		content: attr(data-title);
+		display: block;
+		font-size: var(--fr-text-2xs);
+		letter-spacing: var(--fr-tracking-wide);
+		text-transform: uppercase;
+		color: var(--fr-muted);
+		margin-bottom: 2px;
+	}
+
+	.fr-table.fr-cart-table tr:not(.cart_item) { display: block; }
+	.fr-table.fr-cart-table td.actions { display: block; text-align: left; }
+	.fr-table.fr-cart-table td.actions .fr-btn-base { width: 100%; }
+}
+
+.cart-collaterals {
+	display: flex;
+	justify-content: flex-end;
+}
+
+.fr-cart-totals {
+	width: 100%;
+	max-width: 26rem;
+	padding: var(--fr-space-5);
+	background: var(--fr-surface);
+	border: 1px solid var(--fr-line);
+	border-radius: var(--fr-radius-lg);
+}
+
+.fr-cart-totals h2 {
+	font-size: var(--fr-text-xl);
+	margin-bottom: var(--fr-space-4);
+}
+
+.fr-cart-totals table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.fr-cart-totals th,
+.fr-cart-totals td {
+	padding: var(--fr-space-3) 0;
+	border-bottom: 1px solid var(--fr-line);
+	text-align: left;
+}
+
+.fr-cart-totals th {
+	font-size: var(--fr-text-xs);
+	font-weight: 600;
+	letter-spacing: var(--fr-tracking-wide);
+	text-transform: uppercase;
+	color: var(--fr-muted);
+}
+
+.fr-cart-totals td { text-align: right; font-weight: 500; }
+
+.fr-cart-totals .fr-order-total td { font-size: var(--fr-text-lg); font-weight: 700; }
+
+.coupon {
+	display: flex;
+	gap: var(--fr-space-2);
+	margin-bottom: var(--fr-space-4);
+}
+
+.coupon input[type='text'] { flex: 1; }
+
+/* --------------------------------------------------------------- checkout */
+
+.fr-checkout .fr-main > .fr-store { display: block; }
+
+form.fr-checkout-form {
+	display: grid;
+	gap: clamp(1.5rem, 4vw, 3.5rem);
+	align-items: start;
+}
+
+@media (min-width: 900px) {
+	/*
+	 * Two explicit rows: the heading gets exactly its own height, the review box
+	 * takes the rest. Without `grid-template-rows: auto 1fr` the billing column
+	 * (which spans both rows) stretched row 1, leaving a large gap between the
+	 * "Your order" heading and the box beneath it.
+	 */
+	form.fr-checkout-form {
+		grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+		grid-template-rows: auto 1fr;
+		row-gap: var(--fr-space-5);
+	}
+
+	#fr-customer-details    { grid-column: 1; grid-row: 1 / span 2; }
+	#fr-order-review-heading { grid-column: 2; grid-row: 1; align-self: end; margin-bottom: 0; }
+	#fr-order-review-box        { grid-column: 2; grid-row: 2; align-self: start; }
+}
+
+#fr-customer-details h3 {
+	font-size: var(--fr-text-xl);
+	margin-bottom: var(--fr-space-5);
+}
+
+/*
+ * The order-review heading gets no bottom margin: spacing to the box below is
+ * the grid's row-gap. Setting both produced double the intended gap.
+ */
+#fr-order-review-heading {
+	font-size: var(--fr-text-xl);
+	margin: 0 0 var(--fr-space-4);
+}
+
+@media (min-width: 900px) {
+	#fr-order-review-heading { margin-bottom: 0; }
+}
+
+#fr-order-review-box {
+	padding: var(--fr-space-5);
+	background: var(--fr-surface);
+	border: 1px solid var(--fr-line);
+	border-radius: var(--fr-radius-lg);
+}
+
+#fr-order-review-box .fr-table th,
+#fr-order-review-box .fr-table td {
+	padding-block: var(--fr-space-3);
+}
+
+.fr-checkout-payment {
+	margin-top: var(--fr-space-5);
+}
+
+.fr-payment-methods {
+	list-style: none;
+	margin: 0 0 var(--fr-space-5);
+	padding: 0;
+	display: grid;
+	gap: var(--fr-space-3);
+}
+
+.fr-payment-method {
+	padding: var(--fr-space-4);
+	background: var(--fr-paper);
+	border: 1px solid var(--fr-line-strong);
+	border-radius: var(--fr-radius);
+}
+
+.fr-payment-method label {
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.fr-payment-box {
+	margin-top: var(--fr-space-3);
+	padding-top: var(--fr-space-3);
+	border-top: 1px solid var(--fr-line);
+	font-size: var(--fr-text-sm);
+	color: var(--fr-muted);
+}
+
+#fr-place-order,
+.fr-checkout-btn,
+.fr-store .fr-btn-base.fr-primary,
+.fr-proceed-checkout .fr-btn-base {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	padding: 1rem 1.75rem;
+	border: 0;
+	border-radius: var(--fr-radius-full);
+	background: var(--fr-accent);
+	color: #FFFFFF;
+	font-size: var(--fr-text-base);
+	font-weight: 600;
+	letter-spacing: var(--fr-tracking-snug);
+	text-decoration: none;
+	transition: background-color var(--fr-fast) var(--fr-ease);
+}
+
+#fr-place-order:hover,
+.fr-checkout-btn:hover,
+.fr-proceed-checkout .fr-btn-base:hover {
+	background: var(--fr-accent-deep);
+}
+
+/* Generic Storefront buttons that are not the primary action. */
+.fr-store .fr-btn-base:not(.fr-primary):not(.fr-checkout-btn):not(.fr-cardbtn) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0.75rem 1.25rem;
+	border: 1px solid var(--fr-line-strong);
+	border-radius: var(--fr-radius-full);
+	background: var(--fr-paper);
+	color: var(--fr-ink);
+	font-size: var(--fr-text-sm);
+	font-weight: 600;
+	text-decoration: none;
+	transition:
+		background-color var(--fr-fast) var(--fr-ease),
+		color var(--fr-fast) var(--fr-ease);
+}
+
+.fr-store .fr-btn-base:not(.fr-primary):not(.fr-checkout-btn):hover {
+	background: var(--fr-ink);
+	color: var(--fr-paper);
+	border-color: var(--fr-ink);
+}
+
+/* Order received / thank-you */
+
+.fr-order {
+	max-width: 46rem;
+}
+
+.fr-order-details {
+	display: grid;
+	gap: var(--fr-space-4);
+	grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+	list-style: none;
+	margin: var(--fr-space-6) 0;
+	padding: var(--fr-space-5);
+	background: var(--fr-surface);
+	border-radius: var(--fr-radius-lg);
+}
+
+.fr-order-details li {
+	display: grid;
+	gap: var(--fr-space-1);
+	font-size: var(--fr-text-lg);
+	font-weight: 600;
+}
+
+.fr-order-details li strong { font-weight: 600; }
+
+.fr-order-details li::first-line { font-weight: 400; }
+
+/* ------------------------------------------------------- buy controls */
+
+/*
+ * The add-to-cart row: a quantity stepper, then the button taking the rest.
+ *
+ * Storefront ships `form.fr-product-cart` with a floated quantity box and a button sized
+ * by its text, which is why the button used to sit at 412x37 next to an 88x50
+ * field â two different heights on one line. Laying the form out here makes the
+ * two controls share a height and the button own the leftover width.
+ */
+.fr-store div.fr-product-view form.fr-product-cart {
+	display: flex;
+	align-items: stretch;
+	gap: var(--fr-space-3);
+	/* The three stacked controls share one rhythm; see --fr-buy-gap. */
+	margin-block: var(--fr-space-5) var(--fr-buy-gap);
+}
+
+/*
+ * Storefront clears the form's floats with `content: " "` on ::before and
+ * ::after. Once the form is a flex container those stop being invisible and
+ * become flex items in their own right â each collecting a gap, which inset the
+ * row by 12px at both ends and stopped Add to cart lining up with the buttons
+ * stacked underneath it. The same clearfix caused the product grid to shift
+ * every card one cell along.
+ */
+.fr-store div.fr-product-view form.fr-product-cart::before,
+.fr-store div.fr-product-view form.fr-product-cart::after {
+	content: none;
+}
+
+/*
+ * The stepper, wherever a quantity input appears â product page and cart alike.
+ *
+ * Specificity is deliberate: `.fr-store .fr-quantity .fr-qty-input`, `.fr-table
+ * .fr-quantity input` and an older `.fr-buy` rule all set a width, a border and a
+ * background on this input, the strongest at (0,3,1). Qualifying with both
+ * classes clears them all rather than leaving the field bordered inside an
+ * already-bordered pill.
+ */
+.fr-quantity.fr-qty,
+.fr-store .fr-quantity.fr-qty {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	width: 122px;
+	height: 46px;
+	margin: 0;
+	border: 1px solid var(--fr-line-strong);
+	border-radius: var(--fr-radius-full);
+	background: var(--fr-card);
+	overflow: hidden;
+}
+
+.fr-quantity.fr-qty input.qty,
+.fr-store .fr-quantity.fr-qty input.qty,
+.fr-store .fr-quantity.fr-qty input[type='number'] {
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	text-align: center;
+	font-size: var(--fr-text-sm);
+	font-weight: 600;
+	color: var(--fr-ink);
+	-moz-appearance: textfield;
+	appearance: textfield;
+}
+
+/*
+ * Qualified with the wrapper class, not bare. A bare `.fr-qty__step` is (0,1,0)
+ * and loses to the browser's own button styling in some contexts â in the cart
+ * these rendered at the UA default 25x29 with a grey bevel.
+ */
+.fr-quantity.fr-qty .fr-qty__step {
+	display: grid;
+	place-items: center;
+	width: 40px;
+	height: 100%;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	color: var(--fr-ink);
+	font-size: 1.15rem;
+	font-weight: 400;
+	line-height: 1;
+	cursor: pointer;
+	transition: color var(--fr-fast) var(--fr-ease);
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.fr-quantity.fr-qty .fr-qty__step:hover { color: var(--fr-accent-deep); }
+
+.fr-quantity.fr-qty .fr-qty__step:disabled {
+	color: var(--fr-muted);
+	cursor: default;
+}
+
+.fr-quantity.fr-qty input.qty::-webkit-outer-spin-button,
+.fr-quantity.fr-qty input.qty::-webkit-inner-spin-button {
+	-webkit-appearance: none;
+	margin: 0;
+}
+
+.fr-quantity.fr-qty input.qty:focus {
+	outline: none;
+	box-shadow: none;
+}
+
+/* On the product page it grows to match the buy controls beside it. */
+.fr-store div.fr-product-view form.fr-product-cart .fr-quantity.fr-qty {
+	flex: none;
+	width: 132px;
+	height: var(--fr-control-h);
+}
+
+
+/*
+ * Written with Storefront's own selector shape. `.fr-store a.button.fr-primary`
+ * and friends are (0,3,1) and set their own colour, padding and font â a plain
+ * `.fr-single-add-btn` never gets a look in.
+ */
+.fr-store div.fr-product-view form.fr-product-cart button.fr-single-add-btn,
+.fr-store div.fr-product-view form.fr-product-cart .fr-single-add-btn.button.fr-primary {
+	flex: 1;
+	min-width: 0;
+	display: grid;
+	place-items: center;
+	height: var(--fr-control-h);
+	padding: 0 var(--fr-space-5);
+	border: 1px solid var(--fr-ink);
+	border-radius: var(--fr-radius-full);
+	background: var(--fr-ink);
+	color: var(--fr-paper);
+	font-size: var(--fr-text-sm);
+	font-weight: 700;
+	line-height: 1;
+	text-transform: none;
+	transition:
+		background-color var(--fr-fast) var(--fr-ease),
+		border-color var(--fr-fast) var(--fr-ease);
+}
+
+.fr-store div.fr-product-view form.fr-product-cart button.fr-single-add-btn:hover,
+.fr-store div.fr-product-view form.fr-product-cart .fr-single-add-btn.button.fr-primary:hover {
+	background: var(--fr-accent-deep);
+	border-color: var(--fr-accent-deep);
+	color: var(--fr-paper);
+}
+
+/*
+ * The two secondary actions stack under the row at the same height as the
+ * controls above them, so the buy area reads as one block of three sizes rather
+ * than three arbitrary ones.
+ */
+/*
+ * White, not the quiet button's transparent. On the paper ground a transparent
+ * button is the same colour as the page and reads as an outline drawn on
+ * nothing; white lifts both off it and matches the product cards.
+ */
+.fr-buy__whatsapp,
+.fr-enquiry__open {
+	height: var(--fr-control-h);
+	margin-bottom: var(--fr-buy-gap);
+	background: var(--fr-card);
+}
+
+.fr-buy__whatsapp svg { width: 19px; height: 19px; }
+
+.fr-enquiry__icon { width: 18px; height: 18px; }
+
+/*
+ * The two stacked buttons hover differently on purpose. Sharing the quiet
+ * button's ink fill made them look like one control split in half; giving each
+ * its own colour says they go to different places.
+ */
+.fr-buy__whatsapp:hover,
+.fr-buy__whatsapp:focus-visible {
+	background: var(--fr-whatsapp);
+	border-color: var(--fr-whatsapp);
+	color: #FFFFFF;
+}
+
+.fr-enquiry__open:hover,
+.fr-enquiry__open:focus-visible {
+	background: var(--fr-accent-deep);
+	border-color: var(--fr-accent-deep);
+	color: var(--fr-paper);
+}
+
+/*
+ * Touch screens cannot hover, so there the two buttons stayed white and read
+ * as plain (client, 2026-11-16). Where there is no hover they wear their hover
+ * colours all the time; mouse devices keep white with colour on hover.
+ */
+@media (hover: none) {
+	.fr-buy__whatsapp {
+		background: var(--fr-whatsapp);
+		border-color: var(--fr-whatsapp);
+		color: var(--fr-ink);
+	}
+
+	.fr-enquiry__open {
+		background: var(--fr-accent-deep);
+		border-color: var(--fr-accent-deep);
+		color: var(--fr-paper);
+	}
+}
+
+/* ------------------------------------------------------- buy assurances */
+
+/*
+ * Three policy marks, as one quiet panel rather than a row of stacked labels
+ * behind a rule.
+ *
+ * Qualified `ul.fr-assure`, not `.fr-assure`: the `ul[class]` reset near the
+ * top of this file is (0,1,1) and beats a bare class, which zeroed the padding
+ * and left the icons sitting on the border above them.
+ */
+ul.fr-assure {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	align-items: center;
+	list-style: none;
+	margin: var(--fr-space-5) 0 0;
+	padding: var(--fr-space-4) var(--fr-space-2);
+	border: 1px solid var(--fr-line);
+	border-radius: var(--fr-radius-lg);
+	background: var(--fr-card);
+}
+
+.fr-assure > li {
+	display: flex;
+	justify-content: center;
+	min-width: 0;
+}
+
+/* A hairline between columns, not a dotted rule â at this size dots read as
+   texture rather than structure. */
+.fr-assure > li + li {
+	border-left: 1px solid var(--fr-line);
+}
+
+.fr-assure__item {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-width: 0;
+	padding-inline: var(--fr-space-2);
+	text-decoration: none;
+	color: var(--fr-ink);
+	transition: color var(--fr-fast) var(--fr-ease);
+}
+
+.fr-assure__icon {
+	width: 22px;
+	height: 22px;
+	flex: none;
+	color: var(--fr-accent);
+	transition: color var(--fr-fast) var(--fr-ease);
+}
+
+/* One line each. Two-word labels broken over two lines made a 34px-tall row of
+   shouting, which is what this replaces. */
+.fr-assure__label {
+	font-size: var(--fr-text-2xs);
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: var(--fr-tracking-wide);
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+a.fr-assure__item:hover,
+a.fr-assure__item:focus-visible {
+	color: var(--fr-accent-deep);
+}
+
+a.fr-assure__item:hover .fr-assure__icon,
+a.fr-assure__item:focus-visible .fr-assure__icon {
+	color: var(--fr-accent-deep);
+}
+
+/*
+ * Stack when the panel runs out of room â measured against the buy column, not
+ * the window.
+ *
+ * A viewport breakpoint is the wrong instrument here. The buy column is one
+ * half of the product layout, so at an 885px window this panel is already down
+ * to 334px and the three labels sit at zero headroom, while a `max-width:
+ * 620px` media query is still nowhere near firing. A container query asks the
+ * only question that matters: is there room for three across?
+ */
+.fr-buy { container: fr-buy / inline-size; }
+
+@container fr-buy (max-width: 430px) {
+	ul.fr-assure {
+		grid-template-columns: 1fr;
+		padding: var(--fr-space-2) var(--fr-space-4);
+	}
+
+	.fr-assure > li {
+		justify-content: start;
+		padding-block: var(--fr-space-3);
+	}
+
+	.fr-assure > li + li {
+		border-left: 0;
+		border-top: 1px solid var(--fr-line);
+	}
+
+	.fr-assure__item { padding-inline: 0; }
+}
+
+/* ------------------------------------------------------------------ dialog */
+
+/*
+ * Native <dialog>. The element itself is the box; ::backdrop is the ground
+ * behind it, which is why the panel inside is what carries the padding â a
+ * click landing on the dialog rather than the panel is a backdrop click, and
+ * that is what the script closes on.
+ */
+.fr-dialog {
+	width: min(100% - 2rem, 34rem);
+	max-height: min(88vh, 46rem);
+	padding: 0;
+	border: 0;
+	border-radius: var(--fr-radius-lg);
+	background: var(--fr-card);
+	color: var(--fr-ink);
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+
+.fr-dialog::backdrop {
+	background: rgb(22 36 30 / 0.58);
+	backdrop-filter: blur(2px);
+}
+
+.fr-dialog__panel { padding: clamp(1.25rem, 3vw, 2rem); }
+
+.fr-dialog__head {
+	display: flex;
+	align-items: start;
+	justify-content: space-between;
+	gap: var(--fr-space-4);
+}
+
+.fr-dialog__title {
+	font-size: var(--fr-text-lg);
+	font-weight: 700;
+	letter-spacing: var(--fr-tracking-tight);
+	margin: 0;
+}
+
+.fr-dialog__close {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 34px;
+	height: 34px;
+	padding: 0;
+	border: 1px solid var(--fr-line);
+	border-radius: var(--fr-radius-full);
+	background: none;
+	color: var(--fr-ink);
+	cursor: pointer;
+	transition:
+		background-color var(--fr-fast) var(--fr-ease),
+		border-color var(--fr-fast) var(--fr-ease);
+}
+
+.fr-dialog__close:hover {
+	background: var(--fr-surface-deep);
+	border-color: var(--fr-line-strong);
+}
+
+.fr-dialog__lede {
+	font-size: var(--fr-text-sm);
+	color: var(--fr-muted);
+	margin: var(--fr-space-2) 0 var(--fr-space-5);
+}
+
+/* ---------------------------------------------------------------- enquiry */
+
+.fr-enquiry {
+	/* Spacing comes from the button above it; a margin here would stack on top
+	   of that one and open a gap twice the size of the others. */
+	margin-top: 0;
+}
+
+.fr-enquiry__done {
+	padding: var(--fr-space-3) var(--fr-space-4);
+	margin-bottom: var(--fr-space-4);
+	border-radius: var(--fr-radius);
+	background: var(--fr-accent-tint);
+	border: 1px solid var(--fr-accent);
+	font-size: var(--fr-text-sm);
+}
+
+.fr-enquiry__form {
+	margin-top: var(--fr-space-4);
+	padding: var(--fr-space-5);
+	background: var(--fr-surface);
+	border: 1px solid var(--fr-line);
+	border-radius: var(--fr-radius-lg);
+}
+
+.fr-enquiry__grid {
+	display: grid;
+	gap: var(--fr-space-3);
+}
+
+@media (min-width: 520px) {
+	.fr-enquiry__grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* Honeypot: present for bots, invisible and unreachable for people. */
+.fr-enquiry__hp {
+	position: absolute;
+	left: -9999px;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+}
+
+/* ==========================================================================
+   Storefront overrides
+   --------------------------------------------------------------------------
+   fr-store-general is kept for form, notice and account styling, but it
+   ships opinionated colours and sizes that beat the theme on specificity â
+   its purple buttons and 32px cart thumbnails, for instance. These selectors
+   are written to match or exceed Storefront's own so the theme wins on merit
+   rather than with !important.
+   ========================================================================== */
+
+/*
+ * Kill Storefront's clearfix on product lists.
+ *
+ * It styles ul.fr-products-grid with ::before / ::after carrying `content: " "` and
+ * `display: table` â a float clearfix left over from its float-based layout.
+ * Inside a grid container those pseudo-elements become grid items: ::before
+ * takes the first cell and shifts every product one place along, which reads as
+ * a missing first product on category archives and in Related Products.
+ */
+.fr-store ul.fr-products-grid::before,
+.fr-store ul.fr-products-grid::after,
+ul.fr-products-grid::before,
+ul.fr-products-grid::after,
+.fr-store .related ul.fr-products-grid::before,
+.fr-store .related ul.fr-products-grid::after {
+	content: none;
+	display: none;
+}
+
+/* Cart thumbnails: Storefront forces 32px via `.fr-store table.fr-cart-table img`. */
+.fr-store table.fr-table td.fr-col-thumb img,
+.fr-store table.fr-cart-table img,
+.fr-store #content table.fr-cart-table img {
+	width: 84px;
+	height: 84px;
+	max-width: none;
+	object-fit: cover;
+	object-position: center;
+	background: var(--fr-card);
+	border: 1px solid var(--fr-line);
+	border-radius: var(--fr-radius-sm);
+	box-shadow: none;
+}
+
+@media (max-width: 760px) {
+	/* Matches the 122px first column of the phone cart card (and the stepper under it). */
+	.fr-store table.fr-table td.fr-col-thumb img,
+	.fr-store table.fr-cart-table img {
+		width: 122px;
+		height: 122px;
+	}
+}
+
+/* Primary actions. Storefront paints these #7f54b3. */
+.fr-store a.button.fr-primary,
+.fr-store button.button.fr-primary,
+.fr-store input.button.fr-primary,
+.fr-store #respond input#submit.fr-primary,
+.fr-store a.button.fr-primary:hover,
+.fr-store button.button.fr-primary:hover,
+.fr-store input.button.fr-primary:hover,
+.fr-store #fr-place-order,
+.fr-store .fr-proceed-checkout a.fr-checkout-btn {
+	background: var(--fr-accent);
+	color: #FFFFFF;
+	border-radius: var(--fr-radius-full);
+	font-weight: 600;
+	letter-spacing: var(--fr-tracking-snug);
+	text-shadow: none;
+	border: 0;
+}
+
+.fr-store a.button.fr-primary:hover,
+.fr-store button.button.fr-primary:hover,
+.fr-store input.button.fr-primary:hover,
+.fr-store #fr-place-order:hover,
+.fr-store .fr-proceed-checkout a.fr-checkout-btn:hover {
+	background: var(--fr-accent-deep);
+	color: #FFFFFF;
+}
+
+/*
+ * Secondary buttons: Update cart, Apply coupon, Continue shopping.
+ *
+ * Product-card buttons are excluded. They need Storefront's `.fr-btn-base` class so
+ * its AJAX add-to-cart binds to them, but that class also drags in this rule's
+ * display and padding â which pushed the icon onto its own line above the label.
+ * Excluding them keeps the behaviour without the styling.
+ */
+.fr-store a.button:not(.fr-cardbtn),
+.fr-store button.button:not(.fr-cardbtn),
+.fr-store input.button:not(.fr-cardbtn),
+.fr-store #respond input#submit {
+	padding: 0.6875rem 1.25rem;
+	background: var(--fr-card);
+	border: 1px solid var(--fr-line-strong);
+	border-radius: var(--fr-radius-full);
+	color: var(--fr-ink);
+	font-size: var(--fr-text-sm);
+	font-weight: 600;
+	text-shadow: none;
+}
+
+.fr-store a.button:not(.fr-cardbtn):hover,
+.fr-store button.button:not(.fr-cardbtn):hover,
+.fr-store input.button:not(.fr-cardbtn):hover {
+	background: var(--fr-ink);
+	border-color: var(--fr-ink);
+	color: var(--fr-paper);
+}
+
+/*
+ * Card buttons, restated to out-weigh Storefront's own rules.
+ *
+ * The selector to beat is `.fr-store ul.fr-products-grid li.fr-product-item .fr-btn-base` at
+ * (0,4,2), which sets display:inline-block. Because these buttons are flex
+ * items their display is blockified, so inline-block resolved to block and
+ * stacked the icon above the label. Adding li.fr-product-item and the a element takes
+ * this to (0,4,3), which wins.
+ */
+.fr-store ul.fr-products-grid li.fr-product-item a.fr-cardbtn,
+.fr-store a.fr-cardbtn,
+.fr-card__actions a.fr-cardbtn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.4rem;
+	/* Storefront gives loop buttons margin-top: 1em; the spacing comes from
+	   the container instead. */
+	margin: 0;
+	padding: 0.625rem 0.75rem;
+	border: 1px solid var(--fr-line);
+	border-radius: var(--fr-radius-full);
+	background: var(--fr-card);
+	color: var(--fr-ink);
+	font-size: var(--fr-text-xs);
+	font-weight: 600;
+	line-height: 1;
+	white-space: nowrap;
+	text-shadow: none;
+}
+
+.fr-store ul.fr-products-grid li.fr-product-item a.fr-cardbtn:hover,
+.fr-store ul.fr-products-grid li.fr-product-item a.fr-cardbtn:focus-visible,
+.fr-store a.fr-cardbtn:hover,
+.fr-card__actions a.fr-cardbtn:hover {
+	background: var(--fr-ink);
+	border-color: var(--fr-ink);
+	color: var(--fr-paper);
+}
+
+.fr-store button.button:disabled,
+.fr-store button.button:disabled[disabled] {
+	opacity: 0.45;
+	padding: 0.6875rem 1.25rem;
+	color: var(--fr-muted);
+}
+
+/* Remove links keep Storefront's red on hover only. */
+.fr-store a.remove {
+	color: var(--fr-muted) !important;
+	font-weight: 400;
+}
+
+.fr-store a.remove:hover {
+	background: var(--fr-sale) !important;
+	color: oklch(0.99 0 0) !important;
+}
+
+/* Notices: Storefront draws a thick coloured top border and a tick pseudo. */
+.fr-store .fr-msg,
+.fr-store .fr-info,
+.fr-store .fr-error,
+.fr-msg,
+.fr-info,
+.fr-error {
+	border-top-width: 1px;
+	padding-left: var(--fr-space-5);
+}
+
+.fr-store .fr-msg::before,
+.fr-store .fr-info::before,
+.fr-store .fr-error::before {
+	display: none;
+}
+
+/* Price colours: Storefront tints these green. */
+.fr-store div.fr-product-view p.price,
+.fr-store div.fr-product-view span.price,
+.fr-store ul.fr-products-grid li.fr-product-item .price {
+	color: inherit;
+	font-size: inherit;
+}
+
+.fr-store ul.fr-products-grid li.fr-product-item .price del { color: var(--fr-muted); }
+.fr-store ul.fr-products-grid li.fr-product-item .price ins { color: var(--fr-sale); background: none; }
+
+/* Totals tables. */
+.fr-store table.fr-table {
+	border: 0;
+	border-radius: 0;
+	border-collapse: collapse;
+}
+
+.fr-store table.fr-table td,
+.fr-store table.fr-table th {
+	border-top: 0;
+}
+
+.fr-cart-page .fr-cart-totals table.fr-table td,
+.fr-cart-page .fr-cart-totals table.fr-table th {
+	padding: var(--fr-space-3) 0;
+}
+
+/* Quantity input: Storefront sizes this for its own layout. */
+.fr-store .fr-quantity .fr-qty-input {
+	width: 5rem;
+	padding: 0.5rem;
+	text-align: center;
+	border: 1px solid var(--fr-line-strong);
+	border-radius: var(--fr-radius);
+	background: var(--fr-paper);
+}
+
+/* Checkout payment box: Storefront gives it a grey fill and an arrow. */
+.fr-checkout #payment {
+	background: transparent;
+	border-radius: 0;
+}
+
+.fr-checkout #payment div.fr-payment-box {
+	background: var(--fr-surface);
+	border-radius: var(--fr-radius);
+	color: var(--fr-ink-soft);
+	font-size: var(--fr-text-sm);
+}
+
+.fr-checkout #payment div.fr-payment-box::before {
+	display: none;
+}
+
+.fr-checkout #payment ul.fr-methods-list {
+	border-bottom: 0;
+	padding: 0;
+}
+
+/* Form fields inside Storefront screens. */
+.fr-store form .fr-field-row input.fr-input-text,
+.fr-store form .fr-field-row textarea,
+.fr-store form .fr-field-row select,
+.fr-store .select2-container .select2-selection--single {
+	padding: 0.75rem 1rem;
+	height: auto;
+	min-height: 0;
+	border: 1px solid var(--fr-line-strong);
+	border-radius: var(--fr-radius);
+	background: var(--fr-paper);
+	line-height: 1.5;
+}
+
+.fr-store .select2-container .select2-selection--single .select2-selection__rendered {
+	line-height: 1.5;
+	padding: 0;
+}
+
+.fr-store .select2-container .select2-selection--single .select2-selection__arrow {
+	top: 50%;
+	transform: translateY(-50%);
+}
+
+.fr-store form .fr-field-row label {
+	font-size: var(--fr-text-xs);
+	font-weight: 600;
+	letter-spacing: var(--fr-tracking-wide);
+	text-transform: uppercase;
+	color: var(--fr-muted);
+}
+
+/* ------------------------------------------------------ checkout form layout */
+
+/*
+ * Storefront lays these out with percentage floats. Grid is steadier and lets
+ * the paired fields (phone / alternate phone) sit side by side without the
+ * clearfix dance.
+ */
+.fr-store form .fr-field-row {
+	display: grid;
+	gap: var(--fr-space-2);
+	margin: 0 0 var(--fr-space-4);
+	padding: 0;
+	float: none;
+	width: auto;
+}
+
+.fr-store .fr-billing-fields,
+.fr-store .fr-additional-fields {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 0 var(--fr-space-4);
+}
+
+@media (min-width: 560px) {
+	.fr-store .fr-billing-fields {
+		grid-template-columns: 1fr 1fr;
+	}
+
+	.fr-store .fr-billing-fields .fr-row-wide,
+	.fr-store .fr-billing-fields #billing_address_1_field,
+	.fr-store .fr-billing-fields #billing_address_2_field {
+		grid-column: 1 / -1;
+	}
+
+	/*
+	 * Phone and alternate phone read as a pair, so they share a row. Targeted by
+	 * ID because Storefront reapplies fr-row-wide to the phone field when the
+	 * "required" setting is used, overwriting any class set via the field filter.
+	 */
+	.fr-store .fr-billing-fields #billing_phone_field,
+	.fr-store .fr-billing-fields #billing_alternate_phone_field {
+		grid-column: auto;
+	}
+}
+
+.fr-store form .fr-field-row-first,
+.fr-store form .fr-field-row-last,
+.fr-store form .fr-row-wide {
+	float: none;
+	width: auto;
+	margin-right: 0;
+}
+
+/* Field hints, e.g. under the alternate phone. */
+.fr-store form .fr-field-row .description,
+.fr-store form .fr-field-row span.description {
+	font-size: var(--fr-text-xs);
+	font-weight: 400;
+	letter-spacing: normal;
+	text-transform: none;
+	color: var(--fr-muted);
+	background: none;
+	border: 0;
+	padding: 0;
+	margin: 0;
+}
+
+.fr-store form .fr-field-row .description::before { display: none; }
+
+/* Order notes. */
+.fr-store .fr-additional-box {
+	margin-top: var(--fr-space-6);
+	padding-top: var(--fr-space-6);
+	border-top: 1px solid var(--fr-line);
+}
+
+.fr-store .fr-additional-box h3 {
+	font-size: var(--fr-text-lg);
+	margin-bottom: var(--fr-space-4);
+}
+
+.fr-store form .fr-field-row textarea,
+.fr-store #order_comments {
+	display: block;
+	width: 100%;
+	min-height: 7.5rem;
+	padding: 0.875rem 1rem;
+	background: var(--fr-paper);
+	border: 1px solid var(--fr-line-strong);
+	border-radius: var(--fr-radius);
+	font-family: inherit;
+	font-size: var(--fr-text-sm);
+	line-height: 1.6;
+	resize: vertical;
+	transition: border-color var(--fr-fast) var(--fr-ease);
+}
+
+.fr-store form .fr-field-row textarea::placeholder {
+	color: var(--fr-muted);
+}
+
+.fr-store form .fr-field-row textarea:focus {
+	border-color: var(--fr-accent);
+	outline: none;
+	box-shadow: 0 0 0 3px color-mix(in oklch, var(--fr-accent) 18%, transparent);
+}
+
+/* Validation states. */
+.fr-store form .fr-field-row.fr-invalid input.fr-input-text,
+.fr-store form .fr-field-row.fr-invalid select,
+.fr-store form .fr-field-row.fr-invalid textarea {
+	border-color: var(--fr-sale);
+}
+
+.fr-store form .fr-field-row.fr-validated input.fr-input-text {
+	border-color: var(--fr-line-strong);
+}
+
+/* ------------------------------------------------------------ money figures */
+
+/*
+ * Totals were rendering at weight 900. `<strong>` resolves `bolder` relative to
+ * its parent, so a 700 row produced 900 on the amount inside it â and Archivo at
+ * 900 is heavy enough to read as a different typeface. Pin every amount to 700
+ * and keep figures tabular so columns align.
+ */
+.fr-price-amount,
+.fr-price-amount bdi,
+.fr-cart-totals .fr-order-total .fr-price-amount,
+.fr-cart-totals .fr-order-total strong,
+.fr-cart-totals .fr-order-total strong .fr-price-amount,
+#fr-order-review-box .fr-order-total .fr-price-amount,
+#fr-order-review-box .fr-order-total strong,
+.fr-minicart__total strong,
+.fr-buy__price,
+.fr-card__price {
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	font-feature-settings: 'tnum' 1;
+	letter-spacing: var(--fr-tracking-snug);
+}
+
+/* Line-item amounts sit a step lighter than the totals they add up to. */
+.fr-table td.fr-col-price .fr-price-amount,
+.fr-minicart__price .fr-price-amount,
+#fr-order-review-box td .fr-price-amount {
+	font-weight: 500;
+}
+
+.fr-table td.fr-col-subtotal .fr-price-amount,
+#fr-order-review-box .fr-order-total .fr-price-amount {
+	font-weight: 700;
+}
+
+/*
+ * The PKR sign is noticeably wider than the digits beside it, so give it a
+ * little breathing room and stop it inheriting the heavy weight.
+ */
+.fr-currency {
+	font-weight: 500;
+	padding-right: 0.06em;
+}
+
+/* --------------------------------------------------- category tiles on /shop/ */
+
+/*
+ * The shop page is configured to list categories rather than products, matching
+ * the live site. Storefront emits li.fr-product-item-category with its own markup, so
+ * it gets the same treatment as the home page bento tiles: image, scrim, label
+ * over the top.
+ */
+.fr-store ul.fr-products-grid li.fr-product-item-category {
+	position: relative;
+	overflow: hidden;
+	border-radius: var(--fr-radius-lg);
+	background: var(--fr-surface-deep);
+	aspect-ratio: 4 / 3;
+	isolation: isolate;
+}
+
+.fr-store ul.fr-products-grid li.fr-product-item-category > a {
+	display: block;
+	height: 100%;
+	text-decoration: none;
+}
+
+.fr-store ul.fr-products-grid li.fr-product-item-category img {
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	object-fit: cover;
+	transition: transform var(--fr-slow) var(--fr-ease-quart);
+}
+
+.fr-store ul.fr-products-grid li.fr-product-item-category:hover img {
+	transform: none;
+}
+
+.fr-store ul.fr-products-grid li.fr-product-item-category > a::after {
+	content: '';
+	position: absolute;
+	inset: 40% 0 0;
+	background: linear-gradient(
+		to bottom,
+		rgb(22 36 30 / 0) 0%,
+		rgb(22 36 30 / 0.45) 55%,
+		rgb(16 28 23 / 0.82) 100%
+	);
+	pointer-events: none;
+}
+
+.fr-store ul.fr-products-grid li.fr-product-item-category .fr-loop-cat-title {
+	position: absolute;
+	inset-inline: 0;
+	bottom: 0;
+	z-index: 2;
+	margin: 0;
+	padding: clamp(0.875rem, 2vw, 1.5rem);
+	font-size: clamp(1rem, 1.4vw, 1.4rem);
+	font-weight: 700;
+	line-height: 1.15;
+	letter-spacing: var(--fr-tracking-tight);
+	color: oklch(0.99 0 0);
+}
+
+.fr-store ul.fr-products-grid li.fr-product-item-category .count {
+	display: block;
+	margin-top: var(--fr-space-1);
+	background: none;
+	font-size: var(--fr-text-2xs);
+	font-weight: 500;
+	letter-spacing: var(--fr-tracking-wide);
+	color: oklch(0.99 0 0 / 0.82);
+}
+
+
