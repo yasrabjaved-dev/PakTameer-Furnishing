@@ -6,8 +6,8 @@
 (function () {
 	'use strict';
 
-	var SUPABASE_URL = 'https://lioktmdmexclrdqdqlio.supabase.co';
-	var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_XeWzjrAJm9Gt1s5W3RyhGA_NP2PVeYL';
+	var SUPABASE_URL = 'https://wagdbqdgqxpzhqugiexf.supabase.co';
+	var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_CHkd-aEEj-QkfHak0alY5g_HCDLWmYO';
 	var SESSION_KEY = 'pt_supa_admin_session_v1';
 	var PRODUCTS_PER_PAGE = 25;
 	var MAX_UPLOAD_BYTES = 5 * 1024 * 1024;

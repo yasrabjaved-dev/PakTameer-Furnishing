@@ -7,8 +7,8 @@
 (function () {
 	'use strict';
 
-	var SUPABASE_URL = 'https://lioktmdmexclrdqdqlio.supabase.co';
-	var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_XeWzjrAJm9Gt1s5W3RyhGA_NP2PVeYL';
+	var SUPABASE_URL = 'https://wagdbqdgqxpzhqugiexf.supabase.co';
+	var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_CHkd-aEEj-QkfHak0alY5g_HCDLWmYO';
 	var CACHE_KEY = 'fr_supa_catalog_v2';
 	var CACHE_TTL_MS = 120 * 1000;
 
@@ -45,8 +45,8 @@
 		}
 	}
 
-	async function restInsert(table, payload) {
-		var controller = typeof AbortController === 'function' ? new AbortController() : null;
+	async function restInsert(table, payload, keepalive) {
+		var controller = (!keepalive && typeof AbortController === 'function') ? new AbortController() : null;
 		var timer = controller ? setTimeout(function () { controller.abort(); }, 7000) : null;
 		try {
 			var res = await fetch(SUPABASE_URL + '/rest/v1/' + table, {
@@ -56,6 +56,7 @@
 					'Prefer': 'return=minimal'
 				}),
 				body: JSON.stringify(payload),
+				keepalive: Boolean(keepalive),
 				signal: controller ? controller.signal : undefined
 			});
 			if (!res.ok) {
@@ -234,15 +235,18 @@
 	async function trackPageView(pagePath) {
 		try {
 			if (typeof navigator !== 'undefined' && navigator.onLine === false) { return; }
-			var path = String(pagePath || (window.location.pathname.split('/').pop() || 'index.html')).slice(0, 120);
+			var rawFile = (window.location.pathname.split('/').pop() || 'index.html');
+			if (/^admin\.html$/i.test(rawFile)) { return; }
+			var rawSearch = window.location.search || '';
+			var path = String(pagePath || (rawFile + (rawSearch && rawSearch.length <= 60 ? rawSearch : ''))).slice(0, 160);
 			var throttleKey = 'fr_pv_ts_' + path;
 			var now = Date.now();
 			try {
 				var prev = Number(window.sessionStorage.getItem(throttleKey) || 0);
-				if (prev && (now - prev) < 15000) { return; }
+				if (prev && (now - prev) < 2000) { return; }
 				window.sessionStorage.setItem(throttleKey, String(now));
 			} catch (e) {}
-			await restInsert('page_views', { page_path: path });
+			await restInsert('page_views', { page_path: path }, true);
 		} catch (e) {
 			// Ignore page view tracking errors offline or when blocked
 		}
@@ -256,4 +260,7 @@
 		submitEnquiry: submitEnquiry,
 		trackPageView: trackPageView
 	};
+
+	// Fire immediately on page load so even millisecond visits are captured via keepalive
+	trackPageView();
 })();

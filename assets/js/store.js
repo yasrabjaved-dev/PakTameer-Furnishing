@@ -1453,6 +1453,9 @@
 
 	async function bootStore() {
 		refreshCartUI();
+		if (window.FR_SUPABASE && typeof window.FR_SUPABASE.trackPageView === 'function') {
+			window.FR_SUPABASE.trackPageView();
+		}
 		var catalog = null;
 		if (window.FR_SUPABASE && typeof window.FR_SUPABASE.loadCatalog === 'function') {
 			catalog = await window.FR_SUPABASE.loadCatalog();
@@ -1466,9 +1469,6 @@
 		initCartPage();
 		initCheckoutPage();
 		initInfoPage();
-		if (window.FR_SUPABASE && typeof window.FR_SUPABASE.trackPageView === 'function' && (!catalog || catalog.source === 'supabase')) {
-			window.FR_SUPABASE.trackPageView();
-		}
 	}
 
 	bootStore();
